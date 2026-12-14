@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Play – Practice Games</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap');
+
+:root{
+  --cream:#FFF8EC;
+  --paper:#FFFFFF;
+  --ink:#332B52;
+  --muted:#746B92;
+  --coral:#F0603F;
+  --teal:#0E8E7E;
+  --amber:#C97A12;
+  --blue:#2F6FB0;
+  --plum:#B0559A;
+  --green:#4E8F52;
+  --violet:#6E62C4;
+  --line:#EDE4D0;
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  background:var(--cream);
+  font-family:'Nunito', system-ui, sans-serif;
+  display:flex;
+  justify-content:center;
+  padding:24px 12px;
+  min-height:100vh;
+}
+
+.stage{
+  width:100%;
+  max-width:460px;
+  background:var(--paper);
+  border-radius:32px;
+  padding:22px 20px 26px;
+  box-shadow:0 10px 0 var(--line), 0 14px 30px rgba(51,43,82,0.10);
+  position:relative;
+  min-height:660px;
+  display:flex;
+  flex-direction:column;
+}
+
+.top-bar{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; gap:10px;}
+.back-btn{background:none; border:none; font-size:22px; color:var(--ink); cursor:pointer; padding:4px 8px; border-radius:12px; line-height:1;}
+.back-btn:hover{background:var(--cream);}
+.brand{font-family:'Baloo 2', sans-serif; font-weight:800; font-size:18px; color:var(--ink);}
+.jar{display:flex; align-items:center; gap:6px; background:var(--cream); border-radius:20px; padding:6px 14px; border:2px solid var(--line); font-family:'Baloo 2', sans-serif;}
+.jar-count{font-weight:800; color:var(--amber); font-size:16px; transition:transform .2s ease;}
+.jar-count.pop{transform:scale(1.4);}
+
+.diff-row{display:flex; gap:8px; justify-content:center; margin-bottom:14px;}
+.diff-btn{flex:1; max-width:110px; padding:8px 4px; border-radius:14px; border:2px solid var(--line); background:white; color:var(--muted); font-family:'Baloo 2', sans-serif; font-weight:800; font-size:13px; cursor:pointer;}
+.diff-btn.active{background:var(--violet); color:white; border-color:var(--violet);}
+
+.menu-title{text-align:center; font-family:'Baloo 2', sans-serif; font-size:25px; font-weight:800; color:var(--ink); margin:2px 0 2px;}
+.menu-sub{text-align:center; color:var(--muted); font-weight:700; margin-bottom:16px; font-size:13px;}
+
+.game-card{display:flex; align-items:center; gap:12px; padding:13px 15px; border-radius:20px; margin-bottom:11px; border:none; width:100%; cursor:pointer; text-align:left; color:white; font-family:'Nunito', sans-serif; box-shadow:0 5px 0 rgba(0,0,0,0.16);}
+.game-card:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,0.16);}
+.game-card.locked{background:#D8D2C4; color:var(--muted); cursor:default; box-shadow:0 5px 0 #C7C0AE;}
+.card-isare{background:#C8462B;}
+.card-wasWere{background:var(--blue);}
+.card-pastTense{background:var(--plum);}
+.card-irregularPast{background:#3B7440;}
+.card-rhyme{background:#0B7569;}
+.card-family{background:#985B0E;}
+.card-beMixed{background:#7B5FB5;}
+.card-thirdPersonS{background:#A64F1E;}
+.card-pluralS{background:#2F7474;}
+.card-tenseMixed{background:#8A5A8C;}
+.card-pastMixed{background:#853C63;}
+.card-sMixed{background:#4B579A;}
+.card-doBe{background:#1F6E8C;}
+
+.game-emoji{font-size:27px; flex-shrink:0;}
+.game-text{flex:1;}
+.game-name{font-family:'Baloo 2', sans-serif; font-weight:800; font-size:16px; display:block;}
+.game-meta{font-size:12px; opacity:.92; font-weight:700; display:block; margin-top:2px;}
+.game-badge{background:rgba(255,255,255,.28); border-radius:14px; padding:5px 9px; font-weight:800; font-size:12px; white-space:nowrap;}
+.game-card.locked .game-badge{background:rgba(0,0,0,.08);}
+
+.results-btn{margin-top:6px; background:var(--violet); color:white; border:none; border-radius:20px; padding:15px; font-family:'Baloo 2', sans-serif; font-weight:800; font-size:16px; box-shadow:0 5px 0 #4f4599; cursor:pointer; width:100%;}
+.results-btn:active{transform:translateY(3px); box-shadow:0 2px 0 #4f4599;}
+
+.lesson-body{flex:1; overflow:auto;}
+.lesson-heading{font-family:'Baloo 2', sans-serif; font-size:21px; font-weight:800; color:var(--ink); margin:4px 0 12px; text-align:center;}
+.lesson-para{font-size:14px; color:var(--ink); line-height:1.65; margin:0 0 11px;}
+.lesson-para b{color:var(--game-color, var(--ink));}
+.lesson-note{background:var(--cream); border:2px solid var(--line); border-radius:16px; padding:12px 14px; font-size:13px; color:var(--muted); font-weight:700; margin-top:6px; line-height:1.6;}
+.lesson-cta{margin-top:16px; width:100%; background:var(--game-color, var(--violet)); color:white; border:none; padding:16px; border-radius:18px; font-family:'Baloo 2', sans-serif; font-weight:800; font-size:16px; cursor:pointer;}
+
+.progress-dots{display:flex; gap:5px; justify-content:center; flex-wrap:wrap; margin-bottom:8px;}
+.dot{width:12px; height:12px; border-radius:50%; background:var(--line); border:none; padding:0; cursor:pointer;}
+.dot.filled{background:var(--game-color);}
+.dot.current{outline:2px solid var(--ink); outline-offset:2px;}
+
+.lesson-link{background:none; border:none; color:var(--muted); font-weight:800; font-size:12px; text-decoration:underline; cursor:pointer; margin:0 auto 8px; display:block;}
+
+.q-card{background:var(--cream); border-radius:24px; padding:22px 16px; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; overflow:hidden; border:2px solid var(--line);}
+
+.instruction-line{font-size:12px; color:var(--muted); font-weight:700; margin-bottom:10px;}
+
+.sentence{font-family:'Baloo 2', sans-serif; font-size:19px; font-weight:700; color:var(--ink); margin-bottom:20px; line-height:1.55;}
+.blank{display:inline-block; min-width:52px; border-bottom:4px solid var(--game-color);}
+.highlight-word{color:var(--game-color); text-decoration:underline;}
+.cue-hint{background:rgba(197,168,255,.35); border-radius:6px; padding:1px 4px;}
+
+.choice-row{display:flex; gap:12px; width:100%;}
+.choice-btn{flex:1; padding:15px 6px; border-radius:18px; border:3px solid var(--game-color); background:white; color:var(--game-color); font-family:'Baloo 2', sans-serif; font-weight:800; font-size:16px; cursor:pointer;}
+.choice-btn:active{transform:translateY(2px);}
+
+.word-pair{display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:20px; flex-wrap:wrap;}
+.word-chip{font-family:'Baloo 2', sans-serif; font-size:20px; font-weight:800; color:var(--ink); background:white; padding:11px 16px; border-radius:16px; border:2px solid var(--line);}
+.pair-link{font-size:18px; color:var(--muted);}
+
+.choice-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px; width:100%;}
+.choice-cell{padding:13px 6px; border-radius:16px; border:3px solid var(--game-color); background:white; color:var(--ink); font-family:'Baloo 2', sans-serif; font-weight:800; font-size:15px; cursor:pointer;}
+.choice-cell:active{transform:translateY(2px);}
+
+.choice-btn.disabled-choice, .choice-cell.disabled-choice{pointer-events:none;}
+.choice-btn.chosen-correct, .choice-cell.chosen-correct{background:var(--game-color); color:white;}
+.choice-btn.chosen-wrong, .choice-cell.chosen-wrong{background:#EDEAE2; color:var(--muted); border-color:#D8D2C4;}
+.choice-btn.reveal-correct, .choice-cell.reveal-correct{border-color:var(--game-color); color:var(--game-color); background:white;}
+
+.inline-feedback{margin-top:14px; font-family:'Baloo 2', sans-serif; font-weight:800; font-size:14px; padding:9px 12px; border-radius:14px; text-align:center; width:100%;}
+.inline-feedback.correct{background:#E4F5EF; color:var(--teal);}
+.inline-feedback.try{background:#FBEFE0; color:var(--amber);}
+.milestone-banner{margin-top:7px; font-size:12px; font-weight:800; color:var(--violet); text-align:center;}
+
+.bottom-nav{display:flex; gap:10px; margin-top:14px;}
+.nav-btn{flex:1; padding:12px; border-radius:16px; border:3px solid var(--game-color, var(--ink)); background:white; color:var(--game-color, var(--ink)); font-family:'Baloo 2', sans-serif; font-weight:800; font-size:14px; cursor:pointer;}
+.nav-btn:disabled{opacity:.35; cursor:default;}
+.nav-btn.primary-nav{background:var(--game-color, var(--violet)); color:white;}
+.finish-warning{margin-top:8px; text-align:center; font-size:12px; color:var(--amber); font-weight:800;}
+
+.star-particle{position:absolute; font-size:20px; pointer-events:none; left:50%; top:40%; animation:flyStar .8s ease forwards;}
+@keyframes flyStar{ to{ transform:translate(var(--dx), var(--dy)) scale(0.3) rotate(300deg); opacity:0; } }
+
+.complete-wrap{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:8px; padding:8px;}
+.complete-badge{font-size:52px;}
+.complete-score{font-family:'Baloo 2', sans-serif; font-size:26px; font-weight:800; color:var(--ink);}
+.complete-msg{color:var(--muted); font-weight:700; padding:0 6px; font-size:13px;}
+.complete-note{background:var(--cream); border:2px solid var(--line); border-radius:16px; padding:11px 13px; font-size:13px; color:var(--ink); font-weight:700; margin-top:4px; line-height:1.6;}
+.btn-row{display:flex; gap:10px; margin-top:12px; width:100%;}
+.btn-secondary{flex:1; background:white; border:3px solid var(--ink); color:var(--ink); padding:13px; border-radius:16px; font-family:'Baloo 2', sans-serif; font-weight:800; cursor:pointer; font-size:13px;}
+.btn-primary{flex:1; background:var(--game-color, var(--violet)); border:none; color:white; padding:13px; border-radius:16px; font-family:'Baloo 2', sans-serif; font-weight:800; cursor:pointer; font-size:13px;}
+.btn-wide{width:100%; margin-top:10px;}
+
+.summary-title{text-align:center; font-family:'Baloo 2', sans-serif; font-size:21px; font-weight:800; color:var(--ink); margin:4px 0 14px;}
+.summary-row{display:flex; align-items:center; gap:10px; background:var(--cream); border-radius:16px; padding:10px 12px; margin-bottom:8px; border:2px solid var(--line);}
+.summary-emoji{font-size:20px;}
+.summary-name{font-family:'Baloo 2', sans-serif; font-weight:800; flex:1; color:var(--ink); font-size:13px;}
+.summary-score{font-weight:800; color:var(--amber); font-size:12px; font-family:'Baloo 2', sans-serif;}
+.total-banner{text-align:center; background:var(--violet); color:white; border-radius:20px; padding:16px 14px; margin:12px 0;}
+.total-label{font-weight:700; font-size:12px; opacity:.9;}
+.total-num{font-family:'Baloo 2', sans-serif; font-size:30px; font-weight:800;}
+.summary-msg{color:var(--muted); font-weight:700; font-size:12px; text-align:center; line-height:1.6; margin-bottom:4px;}
+
+.notes-link{display:block; width:100%; margin:14px auto 0; background:none; border:2px dashed #D8D2C4; color:var(--muted); font-family:'Nunito', sans-serif; font-weight:800; font-size:13px; border-radius:14px; padding:10px 14px; cursor:pointer;}
+.notes-link:hover{background:var(--cream);}
+.notes-intro{font-size:12px; color:var(--muted); font-weight:700; text-align:center; line-height:1.55; margin:0 4px 12px;}
+.notes-controls{display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-bottom:10px;}
+.notes-check{font-size:12px; color:var(--ink); font-weight:700; display:flex; align-items:center; gap:6px; width:100%; justify-content:center;}
+.notes-text{width:100%; min-height:360px; font-family:ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size:11.5px; line-height:1.5; color:var(--ink); border:2px solid var(--line); border-radius:14px; padding:10px; resize:vertical; background:#FFFDF8;}
+.notes-status{min-height:18px; text-align:center; font-size:12px; font-weight:800; color:var(--teal); margin-top:6px;}
+.hint-btn{background:none; border:2px dashed #D8D2C4; color:var(--muted); font-family:'Nunito', sans-serif; font-weight:800; font-size:12px; border-radius:12px; padding:5px 12px; cursor:pointer; margin-bottom:12px;}
+.cue-row{display:flex; align-items:center; justify-content:center; gap:6px; margin-top:10px; flex-wrap:wrap;}
+.cue-label{font-size:11px; font-weight:800; color:var(--muted); margin-right:2px;}
+.cue-btn{padding:4px 10px; border-radius:10px; border:2px solid var(--line); background:white; color:var(--muted); font-family:'Nunito', sans-serif; font-weight:800; font-size:11px; cursor:pointer;}
+.cue-btn.active{background:var(--ink); border-color:var(--ink); color:white;}
+.cue-legend{background:var(--cream); border:2px solid var(--line); border-radius:14px; padding:9px 12px; font-size:11.5px; color:var(--muted); font-weight:700; line-height:1.55; margin:0 0 10px;}
+.cue-legend b{color:var(--ink);}
+.modal-backdrop{position:absolute; inset:0; background:rgba(51,43,82,.45); border-radius:32px; display:flex; align-items:center; justify-content:center; padding:20px; z-index:10;}
+.modal-box{background:white; border-radius:22px; padding:20px; max-width:340px; width:100%; text-align:center; box-shadow:0 10px 30px rgba(51,43,82,.25);}
+.modal-msg{font-weight:700; color:var(--ink); font-size:14px; line-height:1.55;}
+
+@media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+button:focus-visible{outline:3px solid var(--ink); outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><div id="app"></div></div>
+
+<script>
+var FAMILY_LIST = ['-op','-ake','-an','-at','-it'];
+
+var TASKS = {
+  isare: {
+    id:'isare', title:'Is or Are?', emoji:'\u270F\uFE0F', color:'#F0603F', kind:'fill2',
+    lesson:{
+      heading:"Is and are",
+      paragraphs:[
+        "We use <b>is</b> and <b>are</b> to talk about people and things right now (in the present).",
+        "<b>Is</b> goes with <b>he, she, it</b>, or <b>one</b> person or thing: he is, she is, Mia is, the dog is.",
+        "<b>Are</b> goes with <b>we, you, they</b>, or <b>more than one</b> person or thing: we are, you are, they are, the dogs are. With <b>I</b>, we say <b>I am</b>.",
+        "Watch out for <b>you</b>! It always goes with <b>are</b>, even when it means just one person: you are my friend."
+      ],
+      note:"Later, you will also meet <b>was</b> and <b>were</b> in another task. They are used for things that happened in the past."
+    },
+    questions:[
+      {text:'My cat ___ hiding under the bed.', options:['is','are'], answer:'is'},
+      {text:'My cats ___ hiding under the bed.', options:['is','are'], answer:'are'},
+      {text:'The pizza ___ ready to eat.', options:['is','are'], answer:'is'},
+      {text:'Grandpa ___ working in the garden.', options:['is','are'], answer:'is'},
+      {text:'My cousins ___ visiting this weekend.', options:['is','are'], answer:'are'},
+      {text:'The stars ___ shining brightly tonight.', options:['is','are'], answer:'are'},
+      {text:'This book ___ my favourite.', options:['is','are'], answer:'is'},
+      {text:'Those shoes ___ too small for me.', options:['is','are'], answer:'are'},
+      {text:'The baby ___ sleeping in her crib.', options:['is','are'], answer:'is'},
+      {text:'Our neighbours ___ having a party.', options:['is','are'], answer:'are'},
+      {text:'The movie ___ about to start.', options:['is','are'], answer:'is'},
+      {text:'My hands ___ freezing cold.', options:['is','are'], answer:'are', be:'cop'},
+      {text:'The library ___ open until six.', options:['is','are'], answer:'is'},
+      {text:'Some kids ___ playing in the pool.', options:['is','are'], answer:'are'},
+      {text:'The weather ___ perfect today.', options:['is','are'], answer:'is'},
+      {text:'The kettle ___ boiling on the stove.', options:['is','are'], answer:'is'},
+      {text:'Her backpack ___ very heavy.', options:['is','are'], answer:'is'},
+      {text:'The bus ___ late again.', options:['is','are'], answer:'is'},
+      {text:'My brother ___ reading a comic.', options:['is','are'], answer:'is'},
+      {text:'This puzzle ___ tricky.', options:['is','are'], answer:'is'},
+      {text:'The teacher ___ writing on the board.', options:['is','are'], answer:'is'},
+      {text:'The cookies ___ still warm.', options:['is','are'], answer:'are'},
+      {text:'My socks ___ wet from the rain.', options:['is','are'], answer:'are'},
+      {text:'The ducks ___ swimming in the pond.', options:['is','are'], answer:'are'},
+      {text:'These apples ___ crunchy.', options:['is','are'], answer:'are'},
+      {text:'The twins ___ building a sandcastle.', options:['is','are'], answer:'are'},
+      {text:'You ___ my best friend.', options:['is','are'], answer:'are', subj:'you'},
+      {text:'You ___ really good at drawing.', options:['is','are'], answer:'are', subj:'you'},
+      {text:'You ___ standing on my foot!', options:['is','are'], answer:'are', subj:'you'},
+      {text:'You ___ the winner today!', options:['is','are'], answer:'are', subj:'you'},
+      {text:'Mia, you ___ next in line.', options:['is','are'], answer:'are', subj:'you'}
+    ]
+  },
+  wasWere: {
+    id:'wasWere', title:'Was or Were?', emoji:'\u23F3', color:'#2F6FB0', kind:'fill2',
+    lesson:{
+      heading:"Was and were",
+      paragraphs:[
+        "<b>Was</b> and <b>were</b> are the past-tense partners of is and are. We use them for things that already happened.",
+        "<b>Was</b> goes with <b>I, he, she, it</b>, or <b>one</b> person or thing: I was, he was, Mia was, the dog was.",
+        "<b>Were</b> goes with <b>we, you, they</b>, or <b>more than one</b> person or thing: we were, you were, they were, the dogs were.",
+        "Watch out for <b>I</b> and <b>you</b>! We say <b>I was</b>, but <b>you were</b>, even when you means just one person."
+      ],
+      note:"Time clues like <b>yesterday</b>, <b>last night</b> and <b>ago</b> tell you it already happened. Then check: one, or more than one?"
+    },
+    questions:[
+      {text:'My cat ___ hiding under the bed yesterday.', options:['was','were'], answer:'was'},
+      {text:'My cats ___ hiding under the bed yesterday.', options:['was','were'], answer:'were'},
+      {text:'The pizza ___ ready an hour ago.', options:['was','were'], answer:'was'},
+      {text:'Grandpa ___ working in the garden this morning.', options:['was','were'], answer:'was'},
+      {text:'My cousins ___ visiting last weekend.', options:['was','were'], answer:'were'},
+      {text:'The stars ___ shining brightly last night.', options:['was','were'], answer:'were'},
+      {text:'That book ___ my favourite last year.', options:['was','were'], answer:'was'},
+      {text:'Those shoes ___ too small for me last winter.', options:['was','were'], answer:'were'},
+      {text:'The baby ___ sleeping when we got home.', options:['was','were'], answer:'was'},
+      {text:'Our neighbours ___ having a party last night.', options:['was','were'], answer:'were'},
+      {text:'The movie ___ about to start when we arrived.', options:['was','were'], answer:'was'},
+      {text:'My hands ___ freezing cold this morning.', options:['was','were'], answer:'were', be:'cop'},
+      {text:'The library ___ open until six yesterday.', options:['was','were'], answer:'was'},
+      {text:'Some kids ___ playing in the pool earlier.', options:['was','were'], answer:'were'},
+      {text:'The weather ___ perfect yesterday.', options:['was','were'], answer:'was'},
+      {text:'The kettle ___ boiling when I came in.', options:['was','were'], answer:'was'},
+      {text:'My brother ___ reading a comic before dinner.', options:['was','were'], answer:'was'},
+      {text:'The bus ___ late yesterday morning.', options:['was','were'], answer:'was'},
+      {text:'The puzzle ___ tricky last night.', options:['was','were'], answer:'was'},
+      {text:'The cookies ___ warm when we ate them.', options:['was','were'], answer:'were'},
+      {text:'The ducks ___ swimming in the pond yesterday.', options:['was','were'], answer:'were'},
+      {text:'My socks ___ wet after the walk.', options:['was','were'], answer:'were'},
+      {text:'The twins ___ building a sandcastle all morning.', options:['was','were'], answer:'were'},
+      {text:'Those apples ___ crunchy last week.', options:['was','were'], answer:'were'},
+      {text:'I ___ tired after my swimming lesson.', options:['was','were'], answer:'was', subj:'I'},
+      {text:'Yesterday, I ___ the first one at school.', options:['was','were'], answer:'was', subj:'I'},
+      {text:'I ___ playing outside when it started to rain.', options:['was','were'], answer:'was', subj:'I'},
+      {text:'Last night, I ___ too excited to sleep.', options:['was','were'], answer:'was', subj:'I'},
+      {text:'I ___ sick last week.', options:['was','were'], answer:'was', subj:'I'},
+      {text:'You ___ very brave at the doctor yesterday.', options:['was','were'], answer:'were', subj:'you'},
+      {text:'Yesterday, you ___ the line leader.', options:['was','were'], answer:'were', subj:'you'},
+      {text:'You ___ sleeping when I called.', options:['was','were'], answer:'were', subj:'you'},
+      {text:'Last week, you ___ late for the bus.', options:['was','were'], answer:'were', subj:'you'},
+      {text:'You ___ so funny at the party last night!', options:['was','were'], answer:'were', subj:'you'}
+    ]
+  },
+  pastTense: {
+    id:'pastTense', title:'Present or Past? Regular Verbs', emoji:'\u{1F550}', color:'#B0559A', kind:'fill2',
+    lesson:{
+      heading:"Present and regular past tense",
+      paragraphs:[
+        "When something happens <b>all the time</b> (every day, usually) and the subject is one person or thing (he, she, it, or a name), the present-tense verb gets <b>-s</b> or <b>-es</b>: she jumps, the dog barks, Mia brushes.",
+        "With I, we, you, they, or more than one person or thing, we do not add -s: I jump, they play, the kids brush.",
+        "When something already happened, regular verbs add <b>-ed</b>: walk becomes walked. If the word already ends in e, we just add d: like becomes liked. Some short words double the last letter first: wag becomes wagged."
+      ],
+      note:"Read the time clue in each sentence, then pick the verb that fits: happening all the time, or already happened?"
+    },
+    questions:[
+      {text:'Every morning, Mia ___ her teeth before breakfast.', options:['brushes','brushed'], answer:'brushes'},
+      {text:'Last night, Mia ___ her teeth before bed.', options:['brushes','brushed'], answer:'brushed'},
+      {text:'My friends usually ___ soccer after school.', options:['play','played'], answer:'play'},
+      {text:'Yesterday, my friends ___ soccer after school.', options:['play','played'], answer:'played'},
+      {text:'The chef ___ dinner every evening at the restaurant.', options:['cooks','cooked'], answer:'cooks'},
+      {text:'Last night, the chef ___ a special dinner.', options:['cooks','cooked'], answer:'cooked'},
+      {text:'I usually ___ my homework right after school.', options:['finish','finished'], answer:'finish'},
+      {text:'Yesterday, I ___ my homework before dinner.', options:['finish','finished'], answer:'finished'},
+      {text:'The puppy ___ its tail whenever it is happy.', options:['wags','wagged'], answer:'wags'},
+      {text:'Yesterday, the puppy ___ its tail all day.', options:['wags','wagged'], answer:'wagged'},
+      {text:'We usually ___ our grandparents on Sundays.', options:['visit','visited'], answer:'visit'},
+      {text:'Last Sunday, we ___ our grandparents.', options:['visit','visited'], answer:'visited'},
+      {text:'The teacher ___ the class every morning.', options:['greets','greeted'], answer:'greets'},
+      {text:'Yesterday, the teacher ___ us with a smile.', options:['greets','greeted'], answer:'greeted'},
+      {text:'He usually ___ his room on weekends.', options:['cleans','cleaned'], answer:'cleans'},
+      {text:'You usually ___ the dog after dinner.', options:['walk','walked'], answer:'walk'},
+      {text:'I always ___ my hands before lunch.', options:['wash','washed'], answer:'wash'},
+      {text:'Every night, my dad ___ the dishes.', options:['dries','dried'], answer:'dries'},
+      {text:'The baby often ___ at the dog.', options:['laughs','laughed'], answer:'laughs'},
+      {text:'On Mondays, we ___ in the school band.', options:['play','played'], answer:'play'},
+      {text:'My grandma ___ cakes every weekend.', options:['bakes','baked'], answer:'bakes'},
+      {text:'Every evening, the kids ___ up their toys.', options:['tidy','tidied'], answer:'tidy'},
+      {text:'Last night, you ___ the dog after dinner.', options:['walk','walked'], answer:'walked'},
+      {text:'An hour ago, I ___ my hands.', options:['wash','washed'], answer:'washed'},
+      {text:'Last night, my dad ___ the dishes.', options:['dries','dried'], answer:'dried'},
+      {text:'Yesterday, the baby ___ at the dog.', options:['laughs','laughed'], answer:'laughed'},
+      {text:'Last Monday, we ___ in the school band.', options:['play','played'], answer:'played'},
+      {text:'Last weekend, my grandma ___ a cake.', options:['bakes','baked'], answer:'baked'},
+      {text:'Yesterday, the kids ___ up their toys.', options:['tidy','tidied'], answer:'tidied'},
+      {text:'Yesterday, I ___ my friend to my party.', options:['invite','invited'], answer:'invited'}
+    ]
+  },
+  irregularPast: {
+    id:'irregularPast', title:'Present or Past? Irregular Verbs', emoji:'\u{1F300}', color:'#4E8F52', kind:'fill2', minDifficulty:'medium',
+    lesson:{
+      heading:"Irregular past tense",
+      paragraphs:[
+        "Some verbs do not follow the -ed rule. Instead, they <b>change form</b> in the past tense: go becomes went, eat becomes ate, run becomes ran.",
+        "These forms need to be learned and remembered. The good news is that you already use many of them every day."
+      ],
+      note:"Read the time clue in each sentence, then pick the verb that fits: happening all the time, or already happened?"
+    },
+    questions:[
+      {text:'Every day, I ___ to the park.', options:['go','went'], answer:'go'},
+      {text:'Yesterday, I ___ to the park.', options:['go','went'], answer:'went'},
+      {text:'Every afternoon, the dog ___ across the yard.', options:['runs','ran'], answer:'runs'},
+      {text:'Yesterday, the dog ___ across the yard.', options:['runs','ran'], answer:'ran'},
+      {text:'Every morning, she ___ breakfast.', options:['eats','ate'], answer:'eats'},
+      {text:'Yesterday, she ___ breakfast.', options:['eats','ate'], answer:'ate'},
+      {text:'Every day, we ___ our friends at school.', options:['see','saw'], answer:'see'},
+      {text:'Yesterday, we ___ our friends at school.', options:['see','saw'], answer:'saw'},
+      {text:'Every week, he ___ his toys to his sister.', options:['gives','gave'], answer:'gives'},
+      {text:'Last week, he ___ his toys to his sister.', options:['gives','gave'], answer:'gave'},
+      {text:'Every Friday, they ___ to visit grandma.', options:['come','came'], answer:'come'},
+      {text:'Last Friday, they ___ to visit grandma.', options:['come','came'], answer:'came'},
+      {text:'Every night, the birds ___ outside my window.', options:['sing','sang'], answer:'sing'},
+      {text:'Last night, the birds ___ outside my window.', options:['sing','sang'], answer:'sang'},
+      {text:'Every summer, I ___ in the lake.', options:['swim','swam'], answer:'swim'},
+      {text:'Every night, I ___ for ten hours.', options:['sleep','slept'], answer:'sleep'},
+      {text:'You always ___ the best pictures.', options:['draw','drew'], answer:'draw'},
+      {text:'Every morning, my mum ___ me to school.', options:['drives','drove'], answer:'drives'},
+      {text:'Every Saturday, we ___ pancakes.', options:['make','made'], answer:'make'},
+      {text:'The baby usually ___ a lot of milk.', options:['drinks','drank'], answer:'drinks'},
+      {text:'Every winter, the lake ___ over.', options:['freezes','froze'], answer:'freezes'},
+      {text:'Each afternoon, my brother ___ his kite.', options:['flies','flew'], answer:'flies'},
+      {text:'Last night, I ___ for ten hours.', options:['sleep','slept'], answer:'slept'},
+      {text:'Yesterday, you ___ a beautiful picture.', options:['draw','drew'], answer:'drew'},
+      {text:'Yesterday, my mum ___ me to school.', options:['drives','drove'], answer:'drove'},
+      {text:'Last Saturday, we ___ pancakes.', options:['make','made'], answer:'made'},
+      {text:'An hour ago, the baby ___ all her milk.', options:['drinks','drank'], answer:'drank'},
+      {text:'Last winter, the lake ___ over.', options:['freezes','froze'], answer:'froze'},
+      {text:'Yesterday, my brother ___ his kite.', options:['flies','flew'], answer:'flew'},
+      {text:'Last week, I ___ my tooth.', options:['lose','lost'], answer:'lost'}
+    ]
+  },
+
+  beMixed: {
+    id:'beMixed', title:'Is, Are, Was, or Were?', emoji:'\u{1F500}', color:'#7B5FB5', kind:'fill4',
+    lesson:{
+      heading:"Is, are, was and were",
+      paragraphs:[
+        "First, look at <b>when</b> the sentence happens. Use <b>is/are</b> for the present and <b>was/were</b> for the past.",
+        "Then look at <b>who or what</b> the sentence is about. Use <b>is/was</b> with he, she, it, or one person or thing. Use <b>are/were</b> with we, you, they, or more than one person or thing.",
+        "Example: The dog <b>is</b> hungry now. The dogs <b>are</b> hungry now. The dog <b>was</b> hungry yesterday. The dogs <b>were</b> hungry yesterday."
+      ],
+      note:"Two clues help you: <b>WHEN</b> tells you present or past, and <b>WHO</b> helps you choose the matching verb form. With <b>I</b>, say <b>I am</b> (now) or <b>I was</b> (in the past). <b>You</b> always goes with <b>are</b> or <b>were</b>."
+    },
+    questions:[
+      {text:'The puppy ___ sleepy right now.', options:['is','are','was','were'], answer:'is'},
+      {text:'The puppies ___ sleepy right now.', options:['is','are','was','were'], answer:'are'},
+      {text:'The puppy ___ sleepy after the walk yesterday.', options:['is','are','was','were'], answer:'was'},
+      {text:'The puppies ___ sleepy after the walk yesterday.', options:['is','are','was','were'], answer:'were'},
+      {text:'Mia ___ at school right now.', options:['is','are','was','were'], answer:'is'},
+      {text:'Mia and Ava ___ at school right now.', options:['is','are','was','were'], answer:'are'},
+      {text:'Mia ___ at the library yesterday.', options:['is','are','was','were'], answer:'was'},
+      {text:'Mia and Ava ___ at the library yesterday.', options:['is','are','was','were'], answer:'were'},
+      {text:'The soup ___ hot now.', options:['is','are','was','were'], answer:'is'},
+      {text:'The bowls ___ on the table now.', options:['is','are','was','were'], answer:'are'},
+      {text:'The movie ___ funny last night.', options:['is','are','was','were'], answer:'was'},
+      {text:'The actors ___ very funny last night.', options:['is','are','was','were'], answer:'were'},
+      {text:'We ___ ready to start now.', options:['is','are','was','were'], answer:'are'},
+      {text:'We ___ tired after the game yesterday.', options:['is','are','was','were'], answer:'were'},
+      {text:'My teacher ___ busy yesterday morning.', options:['is','are','was','were'], answer:'was'},
+      {text:'The sun ___ hot today.', options:['is','are','was','were'], answer:'is'},
+      {text:'My sister ___ at the park right now.', options:['is','are','was','were'], answer:'is'},
+      {text:'The water ___ cold now.', options:['is','are','was','were'], answer:'is'},
+      {text:'Dad ___ in the kitchen right now.', options:['is','are','was','were'], answer:'is'},
+      {text:'The shop ___ closed today.', options:['is','are','was','were'], answer:'is'},
+      {text:'The kittens ___ hungry now.', options:['is','are','was','were'], answer:'are'},
+      {text:'My shoes ___ by the door right now.', options:['is','are','was','were'], answer:'are'},
+      {text:'The children ___ quiet now.', options:['is','are','was','were'], answer:'are'},
+      {text:'They ___ at the beach today.', options:['is','are','was','were'], answer:'are'},
+      {text:'The road ___ wet last night.', options:['is','are','was','were'], answer:'was'},
+      {text:'The cake ___ delicious yesterday.', options:['is','are','was','were'], answer:'was'},
+      {text:'Grandpa ___ at the shops yesterday.', options:['is','are','was','were'], answer:'was'},
+      {text:'The roads ___ icy last winter.', options:['is','are','was','were'], answer:'were'},
+      {text:'My friends ___ at my party last Saturday.', options:['is','are','was','were'], answer:'were'},
+      {text:'They ___ at the zoo last week.', options:['is','are','was','were'], answer:'were'},
+      {text:'I ___ hungry after school yesterday.', options:['is','are','was','were'], answer:'was', subj:'I'},
+      {text:'Last night, I ___ scared of the storm.', options:['is','are','was','were'], answer:'was', subj:'I'},
+      {text:'I ___ at the dentist an hour ago.', options:['is','are','was','were'], answer:'was', subj:'I'},
+      {text:'Right now, you ___ in first place.', options:['is','are','was','were'], answer:'are', subj:'you'},
+      {text:'Today, you ___ the class helper.', options:['is','are','was','were'], answer:'are', subj:'you'},
+      {text:'You ___ ready to go now.', options:['is','are','was','were'], answer:'are', subj:'you'},
+      {text:'You ___ at the library yesterday.', options:['is','are','was','were'], answer:'were', subj:'you'},
+      {text:'Last night, you ___ asleep before eight.', options:['is','are','was','were'], answer:'were', subj:'you'},
+      {text:'You ___ sick last week.', options:['is','are','was','were'], answer:'were', subj:'you'}
+    ]
+  },
+
+  thirdPersonS: {
+    id:'thirdPersonS', title:'Third-Person Singular -s', emoji:'\u{1F464}', color:'#D06A2E', kind:'fill2',
+    lesson:{
+      heading:"Third-person singular -s",
+      paragraphs:[
+        "<b>Third person</b> means the person or thing we are talking <i>about</i>: he, she, it, Mia, the dog. <b>Singular</b> means just one.",
+        "When one person or thing does something in the present (every day, usually), the verb gets <b>-s</b> or <b>-es</b>: he runs, Mia reads, the dog watches.",
+        "With <b>I, you, we, they</b>, or more than one person or thing, the verb has no -s: I run, they read, the dogs watch.",
+        "Watch out for <b>I</b> and <b>you</b>! I is the person talking and you is the person being talked to, so they are not third person. They never get this -s, even though they mean just one: I run, you run.",
+        "This can feel backwards: <b>nouns</b> get -s for more than one (dogs), but <b>verbs</b> get -s for just one (the dog runs)."
+      ],
+      note:"Compare: one dog runs, but two dogs run. Ask: who is doing it, one person or thing, or more than one?"
+    },
+    questions:[
+      {text:'Every morning, the boy ___ to school.', options:['walks','walk'], answer:'walks'},
+      {text:'Every morning, the boys ___ to school.', options:['walks','walk'], answer:'walk'},
+      {text:'Mia ___ her lunch before school.', options:['packs','pack'], answer:'packs'},
+      {text:'My friends ___ their lunches before school.', options:['packs','pack'], answer:'pack'},
+      {text:'The dog ___ at the postal worker.', options:['barks','bark'], answer:'barks'},
+      {text:'The dogs ___ at the postal worker.', options:['barks','bark'], answer:'bark'},
+      {text:'She ___ cartoons after dinner.', options:['watches','watch'], answer:'watches'},
+      {text:'They ___ cartoons after dinner.', options:['watches','watch'], answer:'watch'},
+      {text:'Dad ___ the dishes every night.', options:['washes','wash'], answer:'washes'},
+      {text:'My parents ___ the dishes every night.', options:['washes','wash'], answer:'wash'},
+      {text:'A bird ___ in the tree each morning.', options:['sings','sing'], answer:'sings'},
+      {text:'The birds ___ in the tree each morning.', options:['sings','sing'], answer:'sing'},
+      {text:'He ___ his teeth before bed.', options:['brushes','brush'], answer:'brushes'},
+      {text:'We ___ our teeth before bed.', options:['brushes','brush'], answer:'brush'},
+      {text:'The teacher ___ the class at nine o’clock.', options:['starts','start'], answer:'starts'},
+      {text:'My sister ___ the piano after school.', options:['plays','play'], answer:'plays'},
+      {text:'The baby ___ when she is hungry.', options:['cries','cry'], answer:'cries'},
+      {text:'Grandma ___ a story every night.', options:['reads','read'], answer:'reads'},
+      {text:'It ___ a lot in winter.', options:['rains','rain'], answer:'rains'},
+      {text:'Our cat ___ on the sofa all day.', options:['sleeps','sleep'], answer:'sleeps'},
+      {text:'Noah ___ his bike to school.', options:['rides','ride'], answer:'rides'},
+      {text:'My sisters ___ the piano after school.', options:['plays','play'], answer:'play'},
+      {text:'The babies ___ when they are hungry.', options:['cries','cry'], answer:'cry'},
+      {text:'Our cats ___ on the sofa all day.', options:['sleeps','sleep'], answer:'sleep'},
+      {text:'I ___ my teeth every morning.', options:['brushes','brush'], answer:'brush', subj:'I'},
+      {text:'Every day, I ___ to school.', options:['walks','walk'], answer:'walk', subj:'I'},
+      {text:'I ___ my dog after school.', options:['feeds','feed'], answer:'feed', subj:'I'},
+      {text:'I ___ my lunch before school.', options:['packs','pack'], answer:'pack', subj:'I'},
+      {text:'You ___ really fast!', options:['runs','run'], answer:'run', subj:'you'},
+      {text:'You ___ the piano so well.', options:['plays','play'], answer:'play', subj:'you'},
+      {text:'You always ___ the best stories.', options:['tells','tell'], answer:'tell', subj:'you'},
+      {text:'Every night, you ___ me a story.', options:['reads','read'], answer:'read', subj:'you'}
+    ]
+  },
+
+  pluralS: {
+    id:'pluralS', title:'Plural -s: One or More?', emoji:'\u{1F465}', color:'#3C8C8C', kind:'fill2',
+    lesson:{
+      heading:"Plural -s on nouns",
+      paragraphs:[
+        "A <b>singular noun</b> means one: one cat, one book, one cup.",
+        "A <b>plural noun</b> means more than one. Many regular nouns add <b>-s</b> or <b>-es</b>: two cats, three books, four buses.",
+        "Remember: this -s is on the <b>noun</b> to show more than one. That is different from third-person singular -s on a verb."
+      ],
+      note:"Compare: one dog runs. Two dogs run. The noun gets plural -s for more than one; the verb gets -s with one he/she/it subject."
+    },
+    questions:[
+      {text:'I can see one ___ on the fence.', options:['bird','birds'], answer:'bird'},
+      {text:'I can see three ___ on the fence.', options:['bird','birds'], answer:'birds'},
+      {text:'There is one ___ on the table.', options:['book','books'], answer:'book'},
+      {text:'There are five ___ on the table.', options:['book','books'], answer:'books'},
+      {text:'She packed one ___ for lunch.', options:['apple','apples'], answer:'apple'},
+      {text:'She packed two ___ for lunch.', options:['apple','apples'], answer:'apples'},
+      {text:'One ___ is waiting at the stop.', options:['bus','buses'], answer:'bus'},
+      {text:'Two ___ are waiting at the station.', options:['bus','buses'], answer:'buses'},
+      {text:'I found one ___ under the bed.', options:['sock','socks'], answer:'sock'},
+      {text:'I found four ___ in the drawer.', options:['sock','socks'], answer:'socks'},
+      {text:'There is one ___ in the toy box.', options:['ball','balls'], answer:'ball'},
+      {text:'There are six ___ in the toy box.', options:['ball','balls'], answer:'balls'},
+      {text:'We saw one ___ at the farm.', options:['horse','horses'], answer:'horse'},
+      {text:'We saw many ___ at the farm.', options:['horse','horses'], answer:'horses'},
+      {text:'He put two ___ on the shelf.', options:['box','boxes'], answer:'boxes'},
+      {text:'I washed three ___ after dinner.', options:['dish','dishes'], answer:'dishes'},
+      {text:'We picked four ___ from the tree.', options:['peach','peaches'], answer:'peaches'},
+      {text:'There are three ___ in the forest.', options:['fox','foxes'], answer:'foxes'},
+      {text:'I need two ___ for my paints.', options:['brush','brushes'], answer:'brushes'},
+      {text:'There is one ___ in the sink.', options:['dish','dishes'], answer:'dish'},
+      {text:'I ate one ___ for a snack.', options:['peach','peaches'], answer:'peach'},
+      {text:'One ___ ran across the road.', options:['fox','foxes'], answer:'fox'},
+      {text:'I lost one ___ at the park.', options:['glove','gloves'], answer:'glove'},
+      {text:'She has one ___ on her desk.', options:['pencil','pencils'], answer:'pencil'},
+      {text:'A ___ is sitting on the roof.', options:['cat','cats'], answer:'cat'},
+      {text:'I can see a ___ in the sky.', options:['kite','kites'], answer:'kite'},
+      {text:'She has six ___ in her pencil case.', options:['pencil','pencils'], answer:'pencils'},
+      {text:'I need two ___ for my hands.', options:['glove','gloves'], answer:'gloves'},
+      {text:'Three ___ are sitting on the roof.', options:['cat','cats'], answer:'cats'},
+      {text:'We flew two ___ at the beach.', options:['kite','kites'], answer:'kites'},
+      {text:'Mum lit five ___ on the cake.', options:['candle','candles'], answer:'candles'},
+      {text:'There are many ___ in the garden.', options:['flower','flowers'], answer:'flowers'}
+    ]
+  },
+
+  sMixed: {
+    id:'sMixed', title:'Plural -s or Third-Person -s?', emoji:'⚖️', color:'#5E6BB0', kind:'fill4', minDifficulty:'medium',
+    lesson:{
+      heading:"Plural -s or third-person -s?",
+      paragraphs:[
+        "You have met two kinds of -s. <b>Plural -s</b> goes on a noun to show more than one: frog → frogs. <b>Third-person singular -s</b> goes on a present-tense verb when one person or thing does it: the frog swims.",
+        "In sentences like these, the -s goes in <b>only one place</b>. One frog <b>swims</b>. Two <b>frogs</b> swim. Not both, and not neither: “two frogs swims” and “one frog swim” are not right.",
+        "First, find the <b>number clue</b>: one, a, two, three, many. Then decide where the -s belongs."
+      ],
+      note:"Think of a see-saw: when the noun gets -s, the verb does not. When the noun has no -s, the verb gets it. This trick works for sentences like these, about animals, people and things."
+    },
+    questions:[
+      {text:'Every morning, one ___ in the pond.', options:['frog swims','frogs swim','frog swim','frogs swims'], answer:'frog swims'},
+      {text:'Every morning, two ___ in the pond.', options:['frog swims','frogs swim','frog swim','frogs swims'], answer:'frogs swim'},
+      {text:'Each night, a ___ on the fence.', options:['cat sleeps','cats sleep','cat sleep','cats sleeps'], answer:'cat sleeps'},
+      {text:'Each night, three ___ on the fence.', options:['cat sleeps','cats sleep','cat sleep','cats sleeps'], answer:'cats sleep'},
+      {text:'At night, one ___ in the garden.', options:['fox digs','foxes dig','fox dig','foxes digs'], answer:'fox digs'},
+      {text:'At night, two ___ in the garden.', options:['fox digs','foxes dig','fox dig','foxes digs'], answer:'foxes dig'},
+      {text:'At recess, one ___ the ball.', options:['player catches','players catch','player catch','players catches'], answer:'player catches'},
+      {text:'At recess, four ___ the ball.', options:['player catches','players catch','player catch','players catches'], answer:'players catch'},
+      {text:'All day, a ___ near the flowers.', options:['bee buzzes','bees buzz','bee buzz','bees buzzes'], answer:'bee buzzes'},
+      {text:'All day, many ___ near the flowers.', options:['bee buzzes','bees buzz','bee buzz','bees buzzes'], answer:'bees buzz'},
+      {text:'Each morning, one ___ the cake batter.', options:['chef mixes','chefs mix','chef mix','chefs mixes'], answer:'chef mixes'},
+      {text:'Each morning, two ___ the cake batter.', options:['chef mixes','chefs mix','chef mix','chefs mixes'], answer:'chefs mix'},
+      {text:'Every spring, one ___ on the little tree.', options:['peach grows','peaches grow','peach grow','peaches grows'], answer:'peach grows'},
+      {text:'Every spring, many ___ on the big tree.', options:['peach grows','peaches grow','peach grow','peaches grows'], answer:'peaches grow'},
+      {text:'After it rains, six ___ in the puddle.', options:['duck splashes','ducks splash','duck splash','ducks splashes'], answer:'ducks splash'},
+      {text:'Every day, one ___ on the farm.', options:['cow moos','cows moo','cow moo','cows moos'], answer:'cow moos'},
+      {text:'Every day, three ___ on the farm.', options:['cow moos','cows moo','cow moo','cows moos'], answer:'cows moo'},
+      {text:'At night, an ___ in the tree.', options:['owl hoots','owls hoot','owl hoot','owls hoots'], answer:'owl hoots'},
+      {text:'At night, two ___ in the tree.', options:['owl hoots','owls hoot','owl hoot','owls hoots'], answer:'owls hoot'},
+      {text:'Every morning, one ___ the windows.', options:['cleaner washes','cleaners wash','cleaner wash','cleaners washes'], answer:'cleaner washes'},
+      {text:'Every morning, three ___ the windows.', options:['cleaner washes','cleaners wash','cleaner wash','cleaners washes'], answer:'cleaners wash'},
+      {text:'Each week, one ___ the garden.', options:['gardener waters','gardeners water','gardener water','gardeners waters'], answer:'gardener waters'},
+      {text:'Each week, two ___ the garden.', options:['gardener waters','gardeners water','gardener water','gardeners waters'], answer:'gardeners water'},
+      {text:'At the zoo, a ___ loudly.', options:['lion roars','lions roar','lion roar','lions roars'], answer:'lion roars'},
+      {text:'At the zoo, five ___ loudly.', options:['lion roars','lions roar','lion roar','lions roars'], answer:'lions roar'},
+      {text:'In winter, one ___ to the bird feeder.', options:['robin flies','robins fly','robin fly','robins flies'], answer:'robin flies'},
+      {text:'In winter, many ___ to the bird feeder.', options:['robin flies','robins fly','robin fly','robins flies'], answer:'robins fly'},
+      {text:'Every Saturday, a ___ in the park.', options:['kid runs','kids run','kid run','kids runs'], answer:'kid runs'},
+      {text:'Every Saturday, lots of ___ in the park.', options:['kid runs','kids run','kid run','kids runs'], answer:'kids run'}
+    ]
+  },
+
+  doBe: {
+    id:'doBe', title:'Do or Be? Find the -ing', emoji:'\u{1F50D}', color:'#1F6E8C', kind:'fill2',
+    lesson:{
+      heading:"Is or does? Look at the action word",
+      paragraphs:[
+        "Helper words often come before an action word, especially in sentences with <b>not</b> and in questions. Two helper families are easy to mix up: <b>is, are, was, were</b> and <b>do, does, did</b>.",
+        "If the action word ends in <b>-ing</b>, use <b>is, are, was</b> or <b>were</b>: She <b>is</b> not feel<b>ing</b> well. <b>Are</b> you com<b>ing</b>? They <b>were</b> not play<b>ing</b>.",
+        "If the action word has <b>no -ing</b>, use <b>do, does</b> or <b>did</b>: She <b>does</b> not feel well. <b>Do</b> you want juice? They <b>did</b> not play.",
+        "So “she is not feeling” and “she does not feel” are both right. But “she does not feeling” and “she is not feel” are not."
+      ],
+      note:"Find the action word. It comes after the blank, sometimes after <b>not</b> or a name. Does it end in <b>-ing</b>? Pick is, are, was or were. No -ing? Pick do, does or did."
+    },
+    questions:[
+      {text:'Mia ___ not feeling well today.', options:['is','does'], answer:'is'},
+      {text:'The dog ___ not barking right now.', options:['is','does'], answer:'is'},
+      {text:'He ___ not wearing his coat today.', options:['is','does'], answer:'is'},
+      {text:'The baby ___ not sleeping yet.', options:['is','does'], answer:'is'},
+      {text:'My friends ___ not coming to the park today.', options:['are','do'], answer:'are'},
+      {text:'You ___ not listening to me!', options:['are','do'], answer:'are', subj:'you'},
+      {text:'She ___ not feeling great yesterday.', options:['was','did'], answer:'was'},
+      {text:'I ___ not sleeping when you called.', options:['was','did'], answer:'was', subj:'I'},
+      {text:'The boys ___ not wearing their helmets yesterday.', options:['were','did'], answer:'were'},
+      {text:'We ___ not watching TV last night.', options:['were','did'], answer:'were'},
+      {text:'___ your brother playing outside right now?', options:['Is','Does'], answer:'Is'},
+      {text:'___ she drawing a picture right now?', options:['Is','Does'], answer:'Is'},
+      {text:'___ the kids watching a movie right now?', options:['Are','Do'], answer:'Are'},
+      {text:'___ you coming to my party?', options:['Are','Do'], answer:'Are', subj:'you'},
+      {text:'___ he crying when you found him?', options:['Was','Did'], answer:'Was'},
+      {text:'___ it raining when you left?', options:['Was','Did'], answer:'Was'},
+      {text:'___ they playing in the snow yesterday?', options:['Were','Did'], answer:'Were'},
+      {text:'___ the birds singing this morning?', options:['Were','Did'], answer:'Were'},
+      {text:'Mia ___ not feel well on long car trips.', options:['is','does'], answer:'does'},
+      {text:'The dog ___ not bark at our neighbours.', options:['is','does'], answer:'does'},
+      {text:'He ___ not wear a hat to school.', options:['is','does'], answer:'does'},
+      {text:'The baby ___ not sleep in the car.', options:['is','does'], answer:'does'},
+      {text:'My friends ___ not go to my school.', options:['are','do'], answer:'do'},
+      {text:'You ___ not need your coat today.', options:['are','do'], answer:'do', subj:'you'},
+      {text:'She ___ not eat her lunch yesterday.', options:['was','did'], answer:'did'},
+      {text:'I ___ not hear the doorbell last night.', options:['was','did'], answer:'did', subj:'I'},
+      {text:'The boys ___ not finish their snack yesterday.', options:['were','did'], answer:'did'},
+      {text:'We ___ not see the fireworks last night.', options:['were','did'], answer:'did'},
+      {text:'___ your brother play the drums?', options:['Is','Does'], answer:'Does'},
+      {text:'___ she draw pictures every day?', options:['Is','Does'], answer:'Does'},
+      {text:'___ the kids watch TV after school?', options:['Are','Do'], answer:'Do'},
+      {text:'___ you want some juice?', options:['Are','Do'], answer:'Do', subj:'you'},
+      {text:'___ he cry at the movie?', options:['Was','Did'], answer:'Did'},
+      {text:'___ it rain last night?', options:['Was','Did'], answer:'Did'},
+      {text:'___ they win the game last week?', options:['Were','Did'], answer:'Did'},
+      {text:'___ the birds sing this morning?', options:['Were','Did'], answer:'Did'}
+    ]
+  },
+
+  tenseMixed: {
+    id:'tenseMixed', title:'Present or Past? Mixed Verbs', emoji:'\u{1F504}', color:'#8A5A8C', kind:'fill2',
+    lesson:{
+      heading:"Present and past tense: mixed verbs",
+      paragraphs:[
+        "Use the <b>present tense</b> for things that happen now or regularly: I walk, she plays, they go.",
+        "Use the <b>past tense</b> for things that already happened. Regular verbs usually add <b>-ed</b>: walk → walked, play → played.",
+        "Irregular verbs change in a different way: go → went, eat → ate, run → ran, see → saw."
+      ],
+      note:"This task mixes regular and irregular verbs. Read the time clue first, then decide whether the sentence needs present or past tense."
+    },
+    questions:[
+      {text:'Every afternoon, we ___ home from school.', options:['walk','walked'], answer:'walk'},
+      {text:'Yesterday afternoon, we ___ home from school.', options:['walk','walked'], answer:'walked'},
+      {text:'On Fridays, they ___ to the library.', options:['go','went'], answer:'go'},
+      {text:'Last Friday, they ___ to the library.', options:['go','went'], answer:'went'},
+      {text:'Mia usually ___ breakfast at seven.', options:['eats','ate'], answer:'eats'},
+      {text:'Yesterday morning, Mia ___ breakfast at seven.', options:['eats','ate'], answer:'ate'},
+      {text:'The children usually ___ soccer at lunch.', options:['play','played'], answer:'play'},
+      {text:'Yesterday, the children ___ soccer at lunch.', options:['play','played'], answer:'played'},
+      {text:'The dog usually ___ across the yard.', options:['runs','ran'], answer:'runs'},
+      {text:'A minute ago, the dog ___ across the yard.', options:['runs','ran'], answer:'ran'},
+      {text:'We often ___ our cousins on Sundays.', options:['see','saw'], answer:'see'},
+      {text:'Last Sunday, we ___ our cousins.', options:['see','saw'], answer:'saw'},
+      {text:'Dad usually ___ the car on Saturday.', options:['washes','washed'], answer:'washes'},
+      {text:'Yesterday, dad ___ the car before lunch.', options:['washes','washed'], answer:'washed'},
+      {text:'Last night, she ___ me a funny story.', options:['tells','told'], answer:'told'},
+      {text:'My cat usually ___ on my bed.', options:['naps','napped'], answer:'naps'},
+      {text:'I always ___ my plate after dinner.', options:['clear','cleared'], answer:'clear'},
+      {text:'You often ___ at my jokes.', options:['laugh','laughed'], answer:'laugh'},
+      {text:'On Sundays, my grandpa ___ in the garden.', options:['works','worked'], answer:'works'},
+      {text:'Every morning, the birds ___ outside.', options:['chirp','chirped'], answer:'chirp'},
+      {text:'Every day, I ___ milk with lunch.', options:['drink','drank'], answer:'drink'},
+      {text:'You usually ___ the bus home.', options:['take','took'], answer:'take'},
+      {text:'On Saturdays, my sister ___ in the pool.', options:['swims','swam'], answer:'swims'},
+      {text:'Every night, my dad ___ me a song.', options:['sings','sang'], answer:'sings'},
+      {text:'Yesterday, my cat ___ on my bed.', options:['naps','napped'], answer:'napped'},
+      {text:'Last night, I ___ my plate after dinner.', options:['clear','cleared'], answer:'cleared'},
+      {text:'Yesterday, you ___ at my joke.', options:['laugh','laughed'], answer:'laughed'},
+      {text:'Last Sunday, my grandpa ___ in the garden.', options:['works','worked'], answer:'worked'},
+      {text:'Yesterday morning, the birds ___ outside.', options:['chirp','chirped'], answer:'chirped'},
+      {text:'Yesterday, I ___ milk with lunch.', options:['drink','drank'], answer:'drank'},
+      {text:'Last night, you ___ the bus home.', options:['take','took'], answer:'took'},
+      {text:'Last Saturday, my sister ___ in the pool.', options:['swims','swam'], answer:'swam'},
+      {text:'Last night, my dad ___ me a song.', options:['sings','sang'], answer:'sang'}
+    ]
+  },
+
+  pastMixed: {
+    id:'pastMixed', title:'Past Tense: -ed or Change?', emoji:'\u{1F9E9}', color:'#A04C78', kind:'fill2', minDifficulty:'medium',
+    lesson:{
+      heading:"Past tense: add -ed or change?",
+      paragraphs:[
+        "Every sentence in this task has <b>already happened</b>. Your job is to pick the right past-tense word.",
+        "Most verbs are <b>regular</b>: they add <b>-ed</b>. jump → jumped. If the verb ends in e, just add d: bake → baked. Don’t forget the ending! “Yesterday I jump” is missing its -ed.",
+        "Some verbs are <b>irregular</b>: they change into a new word instead. catch → caught, fly → flew. If you add -ed to these, you get a word that is not real, like “catched”."
+      ],
+      note:"Ask yourself: does this verb add -ed, or does it change? Some answer choices are common mistakes, so think carefully!"
+    },
+    questions:[
+      {text:'Yesterday, Leo ___ over the puddle.', options:['jumped','jump'], answer:'jumped'},
+      {text:'Last weekend, we ___ cookies with mum.', options:['baked','bake'], answer:'baked'},
+      {text:'Last week, the class ___ a big mural.', options:['painted','paint'], answer:'painted'},
+      {text:'Yesterday at recess, Sam ___ the ball into the net.', options:['kicked','kick'], answer:'kicked'},
+      {text:'This morning, the baby ___ at me.', options:['smiled','smile'], answer:'smiled'},
+      {text:'Last spring, grandma ___ tomatoes in the garden.', options:['planted','plant'], answer:'planted'},
+      {text:'At the party last night, everyone ___ to the music.', options:['danced','dance'], answer:'danced'},
+      {text:'Yesterday, Ava ___ the ball with one hand.', options:['caught','catched'], answer:'caught'},
+      {text:'Last night, the puppy ___ on my bed.', options:['slept','sleeped'], answer:'slept'},
+      {text:'At lunch yesterday, I ___ a glass of milk.', options:['drank','drinked'], answer:'drank'},
+      {text:'Last week, Noah ___ a letter to his grandpa.', options:['wrote','writed'], answer:'wrote'},
+      {text:'This morning, we ___ a shell on the beach.', options:['found','finded'], answer:'found'},
+      {text:'Yesterday, dad ___ the frisbee across the park.', options:['threw','throwed'], answer:'threw'},
+      {text:'Last Saturday, mum ___ me new shoes.', options:['bought','buyed'], answer:'bought'},
+      {text:'Last night, an owl ___ over our house.', options:['flew','flyed'], answer:'flew'},
+      {text:'Last night, Ava ___ her grandpa.', options:['called','call'], answer:'called'},
+      {text:'Last summer, we ___ in the sea.', options:['splashed','splash'], answer:'splashed'},
+      {text:'Yesterday, the dog ___ at the door.', options:['scratched','scratch'], answer:'scratched'},
+      {text:'This morning, I ___ my shoes.', options:['tied','tie'], answer:'tied'},
+      {text:'Last night, my brother ___ the dishes.', options:['dried','dry'], answer:'dried'},
+      {text:'Yesterday, the kids ___ in the rain.', options:['played','play'], answer:'played'},
+      {text:'Last week, Mia ___ for the bus.', options:['waited','wait'], answer:'waited'},
+      {text:'Last night, it ___ for hours.', options:['rained','rain'], answer:'rained'},
+      {text:'Last week, Leo ___ a sandcastle.', options:['built','builded'], answer:'built'},
+      {text:'Yesterday, I ___ my lunch box at home.', options:['left','leaved'], answer:'left'},
+      {text:'Last night, the dog ___ my sock.', options:['ate','eated'], answer:'ate'},
+      {text:'This morning, the sun ___ early.', options:['rose','rised'], answer:'rose'},
+      {text:'Yesterday, Sam ___ a book about sharks.', options:['read','readed'], answer:'read'},
+      {text:'Last weekend, we ___ to the beach.', options:['went','goed'], answer:'went'},
+      {text:'Yesterday, Mia ___ her new shoes to school.', options:['wore','weared'], answer:'wore'}
+    ]
+  },
+
+  rhyme: {
+    id:'rhyme', title:'Rhyme Time', emoji:'\u{1F3B5}', color:'#0E8E7E', kind:'yesno',
+    lesson:{
+      heading:"What does it mean to rhyme?",
+      paragraphs:[
+        "Two words rhyme when their endings sound the same, like <b>cat</b> and <b>hat</b>, or <b>sun</b> and <b>fun</b>.",
+        "Some words look similar but do not rhyme, like <b>love</b> and <b>move</b>."
+      ],
+      note:"For each pair, decide: do they rhyme?"
+    },
+    questions:[
+      {wordA:'cat', wordB:'hat', answer:'yes'},
+      {wordA:'car', wordB:'dog', answer:'no'},
+      {wordA:'book', wordB:'chair', answer:'no'},
+      {wordA:'dog', wordB:'log', answer:'yes'},
+      {wordA:'mouse', wordB:'house', answer:'yes'},
+      {wordA:'star', wordB:'moon', answer:'no'},
+      {wordA:'sun', wordB:'fun', answer:'yes'},
+      {wordA:'chair', wordB:'spoon', answer:'no'},
+      {wordA:'tree', wordB:'bee', answer:'yes'},
+      {wordA:'frog', wordB:'hop', answer:'no'},
+      {wordA:'light', wordB:'night', answer:'yes'},
+      {wordA:'plane', wordB:'cloud', answer:'no'},
+      {wordA:'cake', wordB:'lake', answer:'yes'},
+      {wordA:'fish', wordB:'plate', answer:'no'},
+      {wordA:'snake', wordB:'cake', answer:'yes'}
+    ]
+  },
+  family: {
+    id:'family', title:'Word Families', emoji:'\u{1F524}', color:'#C97A12', kind:'family',
+    lesson:{
+      heading:"What is a word family?",
+      paragraphs:[
+        "A word family is a group of words that end the same way and rhyme, like the <b>-at</b> family: cat, hat, bat, mat.",
+        "This task has two parts. First, you will pick which family a word belongs to. Then, you will match words from the same family."
+      ],
+      note:"Families in this task: -op, -ake, -an, -at, -it."
+    },
+    questions:[
+      {mode:'identify', word:'top', answer:'-op'},
+      {mode:'identify', word:'cake', answer:'-ake'},
+      {mode:'identify', word:'van', answer:'-an'},
+      {mode:'identify', word:'hat', answer:'-at'},
+      {mode:'identify', word:'sit', answer:'-it'},
+      {mode:'match', word:'hop', options:['top','sun','cake','bit'], answer:'top'},
+      {mode:'match', word:'shop', options:['mop','hit','van','sat'], answer:'mop'},
+      {mode:'match', word:'cake', options:['lake','top','fan','sit'], answer:'lake'},
+      {mode:'match', word:'make', options:['shake','hop','cat','fit'], answer:'shake'},
+      {mode:'match', word:'can', options:['fan','bake','hit','pop'], answer:'fan'},
+      {mode:'match', word:'man', options:['pan','sit','cake','top'], answer:'pan'},
+      {mode:'match', word:'cat', options:['hat','sun','fit','lake'], answer:'hat'},
+      {mode:'match', word:'sat', options:['mat','hop','van','bake'], answer:'mat'},
+      {mode:'match', word:'sit', options:['hit','cake','fan','top'], answer:'hit'},
+      {mode:'match', word:'bit', options:['kit','shop','cat','make'], answer:'kit'},
+      {mode:'identify', word:'pop', answer:'-op'},
+      {mode:'identify', word:'rake', answer:'-ake'},
+      {mode:'identify', word:'pan', answer:'-an'},
+      {mode:'identify', word:'mat', answer:'-at'},
+      {mode:'identify', word:'hit', answer:'-it'},
+      {mode:'match', word:'mop', options:['stop','map','bake','sit'], answer:'stop'},
+      {mode:'match', word:'pop', options:['drop','pan','lake','hat'], answer:'drop'},
+      {mode:'match', word:'rake', options:['bake','rack','fan','kit'], answer:'bake'},
+      {mode:'match', word:'bake', options:['snake','back','cat','hop'], answer:'snake'},
+      {mode:'match', word:'fan', options:['ran','fun','make','sit'], answer:'ran'},
+      {mode:'match', word:'pan', options:['van','pin','shop','cake'], answer:'van'},
+      {mode:'match', word:'hat', options:['bat','hot','fan','lake'], answer:'bat'},
+      {mode:'match', word:'mat', options:['rat','mitt','top','van'], answer:'rat'},
+      {mode:'match', word:'kit', options:['pit','pot','cat','bake'], answer:'pit'},
+      {mode:'match', word:'fit', options:['lit','fat','mop','can'], answer:'lit'}
+    ]
+  }
+};
+
+var TASK_ORDER = ['isare','wasWere','beMixed','doBe','thirdPersonS','pluralS','sMixed','pastTense','irregularPast','tenseMixed','pastMixed','rhyme','family'];
+
+var COMPLETION_NOTES = {
+  isare:'You practised choosing "is" and "are" across 15 sentences: "is" for one person or thing (he, she, it), and "are" for you or more than one (we, they).',
+  wasWere:'You practised choosing "was" and "were" across 15 sentences: "I was" and "he was", but "you were" and "they were".',
+  beMixed:'You used time clues and subject clues to choose between is, are, was, and were across 15 sentences.',
+  thirdPersonS:'You practised third-person singular -s: when one person or thing does something (he, she, it, Mia, the dog), the verb gets -s or -es. With I, you, we, they, or more than one, it does not.',
+  pluralS:'You practised singular and plural nouns, using -s or -es to show more than one.',
+  pastTense:"You practised choosing between present-tense verbs and regular past-tense -ed forms across 15 sentences.",
+  irregularPast:"You practised choosing between present and irregular past-tense forms across 15 sentences, such as go/went and eat/ate.",
+  tenseMixed:'You practised deciding between present and past tense while mixing regular -ed verbs and irregular past-tense forms.',
+  pastMixed:'You practised picking the right past-tense word: adding -ed to regular verbs like jump and bake, and using the changed form for irregular verbs like catch → caught and fly → flew.',
+  sMixed:'You practised putting -s in the right place: on the noun when there is more than one (two frogs swim), or on the verb when there is just one (one frog swims).',
+  doBe:'You practised choosing the right helper word across 15 sentences: is, are, was or were before an -ing word (she is not feeling), and do, does or did before a plain action word (she does not feel).',
+  rhyme:"You checked 15 word pairs and decided which ones rhyme.",
+  family:"You completed 15 questions identifying and matching words from five word families."
+};
+
+var difficulty = 'medium';
+var answers = {};
+var milestones = {};
+var questionOrder = {};
+var optionsCache = {};
+var attemptMeta = {};   // info about each task's current attempt, used in the clinician notes
+var pastAttempts = [];  // earlier attempts (replays, difficulty changes) kept for the clinician notes
+var clinCue = {};       // clinician cue logged for each item: 'none' | 'min' | 'mod' | 'max'
+var hintUsed = {};      // whether the written hint was opened on each item (Medium/Hard)
+var showCueRow = true;  // show the clinician cue buttons during games
+
+var CUE_LEVELS = [
+  {id:'independent', label:'Independent'},
+  {id:'hint', label:'Written hint'},
+  {id:'min', label:'Minimal cue'},
+  {id:'mod', label:'Moderate cue'},
+  {id:'max', label:'Maximal cue'}
+];
+var CLIN_CUES = [
+  {id:'none', short:'None', title:'No cue from the clinician'},
+  {id:'min', short:'Min', title:'Minimal: indirect prompt, e.g. "Look again" or a pause or gesture'},
+  {id:'mod', short:'Mod', title:'Moderate: direct cue to the clue, e.g. "Who is it about? One or more?"'},
+  {id:'max', short:'Max', title:'Maximal: model the answer or narrow the choices'}
+];
+function itemCue(it){
+  if(it.clinCue && it.clinCue!=='none') return it.clinCue;
+  return it.hint ? 'hint' : 'independent';
+}
+function cueLabel(id){
+  for(var i=0;i<CUE_LEVELS.length;i++){ if(CUE_LEVELS[i].id===id) return CUE_LEVELS[i].label; }
+  return id;
+}
+
+/* Each task has a larger item bank. Every attempt draws 15 items at random,
+   using these quotas so the targets stay balanced (e.g. 7 "is" + 8 "are"). */
+function bankRime(word){
+  for(var i=0;i<FAMILY_LIST.length;i++){
+    var r = FAMILY_LIST[i].slice(1);
+    if(word.slice(-r.length)===r) return FAMILY_LIST[i];
+  }
+  return 'other';
+}
+function firstOption(q){ return q.answer===q.options[0]; }
+function isDoTarget(q){ return ['do','does','did'].indexOf(q.answer.toLowerCase())>=0; }
+function isQuestionItem(q){ return q.text.indexOf('___')===0; }
+function isPresentAux(q){ return ['is','are','do','does'].indexOf(q.answer.toLowerCase())>=0; }
+var DRAW_PLANS = {
+  isare:        {key:function(q){ return q.subj ? q.subj : q.answer; }, quota:{is:7, are:5, you:3}},
+  wasWere:      {key:function(q){ return q.subj ? q.subj : q.answer; }, quota:{was:5, I:2, were:5, you:3}},
+  beMixed:      {key:function(q){ return q.subj ? q.subj + '-' + q.answer : q.answer; }, quota:{is:4, are:3, 'you-are':1, was:3, 'I-was':1, were:2, 'you-were':1}},
+  thirdPersonS: {key:function(q){ return q.subj ? 'Iyou' : (firstOption(q) ? 'sg' : 'pl'); }, quota:{sg:7, pl:4, Iyou:4}},
+  pluralS:      {key:function(q){ return firstOption(q) ? 'sg' : (q.answer===q.options[0]+'es' ? 'es' : 's'); }, quota:{sg:7, s:5, es:3}},
+  sMixed:       {key:function(q){ return firstOption(q) ? 'one' : 'many'; }, quota:{one:7, many:8}},
+  doBe:         {key:function(q){ return (isDoTarget(q) ? 'do' : 'be') + '-' + (isQuestionItem(q) ? 'q' : 'neg'); }, quota:{'be-neg':4, 'be-q':4, 'do-neg':4, 'do-q':3}},
+  pastTense:    {key:function(q){ return firstOption(q) ? 'present' : 'past'; }, quota:{present:7, past:8}},
+  irregularPast:{key:function(q){ return firstOption(q) ? 'present' : 'past'; }, quota:{present:7, past:8}},
+  tenseMixed:   {key:function(q){ return (firstOption(q) ? 'present' : 'past') + (/ed$/.test(q.options[1]) ? '-reg' : '-irr'); }, quota:{'present-reg':4, 'present-irr':3, 'past-reg':4, 'past-irr':4}},
+  pastMixed:    {key:function(q){ return /ed$/.test(q.answer) ? 'reg' : 'irr'; }, quota:{reg:7, irr:8}},
+  family:       {key:function(q){ return q.mode==='identify' ? 'id' + q.answer : 'm' + bankRime(q.word); },
+                 quota:{'id-op':1, 'id-ake':1, 'id-an':1, 'id-at':1, 'id-it':1, 'm-op':2, 'm-ake':2, 'm-an':2, 'm-at':2, 'm-it':2}}
+};
+
+function drawItems(id){
+  var task = TASKS[id], plan = DRAW_PLANS[id];
+  var all = task.questions.map(function(q, i){ return i; });
+  if(!plan) return shuffle(all).slice(0, 15);
+  var groups = {};
+  all.forEach(function(i){ var k = plan.key(task.questions[i]); (groups[k] = groups[k] || []).push(i); });
+  var picked = [];
+  Object.keys(plan.quota).forEach(function(k){ picked = picked.concat(shuffle(groups[k] || []).slice(0, plan.quota[k])); });
+  if(picked.length<15){
+    var rest = shuffle(all.filter(function(i){ return picked.indexOf(i)<0; }));
+    picked = picked.concat(rest.slice(0, 15 - picked.length));
+  }
+  return picked.slice(0, 15);
+}
+
+function freshOrder(id){
+  var picked = drawItems(id);
+  // Keep Word Families in its intended two-stage sequence: identify first, then match.
+  if(id==='family'){
+    var qs = TASKS.family.questions;
+    return shuffle(picked.filter(function(i){ return qs[i].mode==='identify'; }))
+      .concat(shuffle(picked.filter(function(i){ return qs[i].mode!=='identify'; })));
+  }
+  return shuffle(picked);
+}
+
+function archiveAttempt(id){
+  if(!answers[id]) return;
+  var items = answers[id].filter(function(a){ return a!==null; });
+  if(!items.length) return;
+  var m = attemptMeta[id];
+  pastAttempts.push({taskId:id, difficulty:m.difficulty, lessonBefore:m.lessonBefore, lessonRechecks:m.lessonRechecks, items:items});
+}
+
+function resetTaskState(id, discard){
+  if(!discard) archiveAttempt(id);
+  attemptMeta[id] = {difficulty:difficulty, lessonBefore:false, lessonRechecks:0};
+  answers[id] = new Array(15).fill(null);
+  clinCue[id] = new Array(15).fill('none');
+  hintUsed[id] = new Array(15).fill(false);
+  milestones[id] = {5:null, 10:null};
+  questionOrder[id] = freshOrder(id);
+  Object.keys(optionsCache).forEach(function(k){ if(k.indexOf(id+':')===0) delete optionsCache[k]; });
+}
+
+TASK_ORDER.forEach(function(id){ resetTaskState(id); });
+
+var screen = 'menu';
+var currentTaskId = null;
+var currentIndex = 0;
+var lessonReturnScreen = 'menu';
+var finishWarning = false;
+var finishTimer = null;
+var notesReturnScreen = 'menu';
+var notesFormat = 'detailed';
+var notesIncludeItems = true;
+var notesDraft = null;
+var modal = null;
+
+var root = document.getElementById('app');
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t=a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+
+var audioCtx = null;
+function playTone(freqs){
+  try{
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    if(!audioCtx) audioCtx = new Ctx();
+    var ctx = audioCtx;
+    if(ctx.state==='suspended' && ctx.resume) ctx.resume();
+    freqs.forEach(function(f,i){
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type='sine';
+      o.frequency.value=f;
+      o.connect(g);
+      g.connect(ctx.destination);
+      var start = ctx.currentTime + i*0.09;
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(0.16, start+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, start+0.26);
+      o.start(start);
+      o.stop(start+0.3);
+    });
+  }catch(e){}
+}
+function playCorrectSound(){ playTone([523.25,659.25,783.99]); }
+function playTrySound(){ playTone([349.23]); }
+
+function taskAnsweredCount(id){ return answers[id].filter(function(a){return a!==null;}).length; }
+function taskCorrectCount(id){ return answers[id].filter(function(a){return a && a.correct;}).length; }
+function taskComplete(id){ return taskAnsweredCount(id)===15; }
+function availableTaskIds(){ return TASK_ORDER.filter(function(id){ return !isLocked(id); }); }
+function allTasksComplete(){ return availableTaskIds().every(taskComplete); }
+function totalStarsEarned(){ return TASK_ORDER.reduce(function(sum,id){ return sum + taskCorrectCount(id); }, 0); }
+function firstUnansweredIndex(id){
+  var arr = answers[id];
+  for(var i=0;i<15;i++){ if(arr[i]===null) return i; }
+  return 0;
+}
+function isLocked(id){ return TASKS[id].minDifficulty==='medium' && difficulty==='easy'; }
+function currentQuestion(id, idx){ return TASKS[id].questions[questionOrder[id][idx]]; }
+
+function buildOptions(answer, allOptions, desiredCount){
+  var distractors = allOptions.filter(function(o){ return o!==answer; });
+  var needed = Math.min(desiredCount-1, distractors.length);
+  var chosen = shuffle(distractors).slice(0, needed);
+  return shuffle(chosen.concat([answer]));
+}
+
+function easyHintForTask(id){
+  var hints = {
+    isare:'Look at who or what the sentence is about. Remember: "you" always goes with "are".',
+    wasWere:'Look at who or what the sentence is about. Remember: "I was" but "you were".',
+    beMixed:'Look for both clues: when it happens and who or what the sentence is about.',
+    thirdPersonS:'Who is doing it? Only he, she, it, or one person or thing gets the -s. I and you never do.',
+    pluralS:'Look for number clues such as one, two, three, five, or many.',
+    pastTense:'Look for a time clue: does it happen all the time, or did it already happen?',
+    irregularPast:'Look for a time clue: does it happen all the time, or did it already happen?',
+    tenseMixed:'Look for a time clue first: does it happen all the time, or did it already happen?',
+    pastMixed:'It already happened. Does this verb add -ed, or change into a new word?',
+    sMixed:'Find the number clue first. The -s goes on the noun or the verb, not both.',
+    doBe:'Find the action word. Ends in -ing? Use is, are, was or were. No -ing? Use do, does or did.',
+    rhyme:'Say the words aloud and listen to their endings.',
+    family:'Look at the ending of the word and listen for the rhyme.'
+  };
+  return hints[id] || '';
+}
+
+function getOptionsForQuestion(taskId, idx, task, q){
+  var key = taskId + ':' + idx;
+  if(!optionsCache[key]){
+    if(task.kind==='family'){
+      if(q.mode==='identify'){
+        var count = difficulty==='easy' ? 3 : (difficulty==='hard' ? 5 : 4);
+        optionsCache[key] = buildOptions(q.answer, FAMILY_LIST, count);
+      } else {
+        var count2 = difficulty==='easy' ? 3 : 4;
+        optionsCache[key] = buildOptions(q.answer, q.options, count2);
+      }
+    } else {
+      optionsCache[key] = shuffle(q.options);
+    }
+  }
+  return optionsCache[key];
+}
+
+/* ---------- Clinician session notes ---------- */
+
+function beForm(q){
+  if(q.be) return q.be;
+  var after = ((q.text.split('___')[1]||'').trim().split(/\s+/)[0]) || '';
+  return /ing$/i.test(after) ? 'aux' : 'cop';
+}
+function rimeOf(word){
+  for(var i=0;i<FAMILY_LIST.length;i++){
+    var r = FAMILY_LIST[i].slice(1);
+    if(word.slice(-r.length)===r) return FAMILY_LIST[i];
+  }
+  return 'other';
+}
+function twoWay(name, labelA, labelB, isA){
+  return {name:name, labels:[labelA, labelB], fn:function(q){ return isA(q) ? labelA : labelB; }};
+}
+var BE_FORM_BREAKDOWN = twoWay('BE form', 'Copula BE (BE + adjective/noun/place)', 'Auxiliary BE (BE + verb-ing)', function(q){ return beForm(q)==='cop'; });
+function isPresentFirst(q){ return q.answer===q.options[0]; }
+function isRegularPast(word){ return /ed$/.test(word); }
+
+var CLINICAL = {
+  isare: {
+    skill:'Present-tense BE agreement (is/are)', format:'sentence completion',
+    breakdowns:[ {name:'subject', labels:['Singular subject (is)','Plural subject (are)','"you" (are)'], fn:function(q){
+      return q.subj==='you' ? '"you" (are)' : (q.answer==='is' ? 'Singular subject (is)' : 'Plural subject (are)');
+    }}, BE_FORM_BREAKDOWN ],
+    error:function(q){
+      if(q.answer==='is') return '"are" used with a singular subject';
+      return q.subj==='you' ? '"is" used with "you"' : '"is" used with a plural subject';
+    }
+  },
+  wasWere: {
+    skill:'Past-tense BE agreement (was/were)', format:'sentence completion',
+    breakdowns:[ {name:'subject', labels:['Singular subject (was)','"I" (was)','Plural subject (were)','"you" (were)'], fn:function(q){
+      if(q.subj==='I') return '"I" (was)';
+      if(q.subj==='you') return '"you" (were)';
+      return q.answer==='was' ? 'Singular subject (was)' : 'Plural subject (were)';
+    }}, BE_FORM_BREAKDOWN ],
+    error:function(q){
+      if(q.answer==='was') return q.subj==='I' ? '"were" used with "I"' : '"were" used with a singular subject';
+      return q.subj==='you' ? '"was" used with "you"' : '"was" used with a plural subject';
+    }
+  },
+  beMixed: {
+    skill:'BE verbs, tense + subject-verb agreement (is/are/was/were; copula)', format:'sentence completion',
+    breakdowns:[
+      twoWay('tense','Present (is/are)','Past (was/were)', function(q){ return q.answer==='is' || q.answer==='are'; }),
+      {name:'subject', labels:['Singular subject (is/was)','Plural subject (are/were)','"I" or "you"'], fn:function(q){
+        if(q.subj) return '"I" or "you"';
+        return (q.answer==='is' || q.answer==='was') ? 'Singular subject (is/was)' : 'Plural subject (are/were)';
+      }}
+    ],
+    error:function(q, v){
+      var tense = {is:'present', are:'present', was:'past', were:'past'};
+      var num = {is:'sg', was:'sg', are:'pl', were:'pl'};
+      var t = tense[v]!==tense[q.answer], n = num[v]!==num[q.answer];
+      if(t && n) return 'Tense and agreement both incorrect';
+      if(t) return 'Tense error (agreement correct)';
+      return 'Agreement error (tense correct)';
+    }
+  },
+  thirdPersonS: {
+    skill:'Third-person singular present -s (3PS)', format:'sentence completion',
+    breakdowns:[ {name:'subject', labels:['Singular subject (verb + -s/-es)','Plural subject (base verb)','"I" or "you" (base verb)'], fn:function(q){
+      if(q.subj) return '"I" or "you" (base verb)';
+      return q.answer===q.options[0] ? 'Singular subject (verb + -s/-es)' : 'Plural subject (base verb)';
+    }} ],
+    error:function(q){
+      if(q.answer===q.options[0]) return 'Omitted 3PS -s with a singular subject';
+      return q.subj ? 'Added -s with "I" or "you" (overgeneralization)' : 'Added -s to the verb with a plural subject (overgeneralization)';
+    }
+  },
+  pluralS: {
+    skill:'Regular plural nouns (-s/-es)', format:'sentence completion',
+    breakdowns:[ {name:'target form', labels:['Singular noun','Plural -s','Plural -es'], fn:function(q){
+      if(q.answer===q.options[0]) return 'Singular noun';
+      return q.answer===q.options[0]+'es' ? 'Plural -es' : 'Plural -s';
+    }} ],
+    error:function(q){ return q.answer===q.options[0] ? 'Added plural -s/-es to a singular noun' : 'Omitted plural -s/-es (singular form used for more than one)'; }
+  },
+  sMixed: {
+    skill:'Plural -s vs. third-person singular -s (subject-verb agreement)', format:'phrase completion',
+    breakdowns:[ twoWay('subject number','One (3PS -s on the verb)','More than one (plural -s on the noun)', isPresentFirst) ],
+    error:function(q, v){
+      var ci = q.options.indexOf(v), ti = q.options.indexOf(q.answer);
+      if(ci===3) return 'Double-marked (-s on both noun and verb)';
+      if(ci===2) return ti===0 ? 'Unmarked (3PS -s omitted from the verb)' : 'Unmarked (plural -s omitted from the noun)';
+      return ti===0 ? 'Swapped (plural -s on the noun instead of 3PS -s on the verb)' : 'Swapped (3PS -s on the verb instead of plural -s on the noun)';
+    }
+  },
+  doBe: {
+    skill:'Auxiliary BE + verb-ing vs. DO-support + base verb (negatives and questions)', format:'sentence completion',
+    breakdowns:[
+      twoWay('target','BE + verb-ing (is/are/was/were)','DO + base verb (do/does/did)', function(q){ return !isDoTarget(q); }),
+      twoWay('sentence type','Negatives (___ not ...)','Questions (___ + subject ...)', function(q){ return !isQuestionItem(q); }),
+      twoWay('tense','Present (is/are vs. do/does)','Past (was/were vs. did)', isPresentAux)
+    ],
+    error:function(q){
+      var qn = isQuestionItem(q);
+      return isDoTarget(q)
+        ? 'BE used before a base verb' + (qn ? ' in a question (e.g., "Is she feel...?")' : ' in a negative (e.g., "is not feel")')
+        : 'DO used before a verb-ing' + (qn ? ' in a question (e.g., "Does she feeling...?")' : ' in a negative (e.g., "does not feeling")');
+    }
+  },
+  pastTense: {
+    skill:'Present vs. regular past tense (-ed)', format:'sentence completion',
+    breakdowns:[ twoWay('tense','Present (habitual)','Past (regular -ed)', isPresentFirst) ],
+    error:function(q){ return q.answer===q.options[0] ? 'Past -ed form used in a present/habitual context' : 'Present form used in a past context (-ed omitted)'; }
+  },
+  irregularPast: {
+    skill:'Present vs. irregular past tense', format:'sentence completion',
+    breakdowns:[ twoWay('tense','Present (habitual)','Past (irregular)', isPresentFirst) ],
+    error:function(q){ return q.answer===q.options[0] ? 'Irregular past form used in a present/habitual context' : 'Present form used in a past context (irregular past not used)'; }
+  },
+  tenseMixed: {
+    skill:'Present vs. past tense, regular and irregular verbs', format:'sentence completion',
+    breakdowns:[
+      twoWay('tense','Present (habitual)','Past', isPresentFirst),
+      twoWay('verb type','Regular verbs (-ed)','Irregular verbs', function(q){ return isRegularPast(q.options[1]); })
+    ],
+    error:function(q){
+      if(q.answer===q.options[0]) return 'Past form used in a present/habitual context';
+      return isRegularPast(q.options[1]) ? 'Present form used in a past context, regular verb (-ed omitted)' : 'Present form used in a past context, irregular verb';
+    }
+  },
+  pastMixed: {
+    skill:'Regular past -ed vs. irregular past (overregularization)', format:'sentence completion',
+    breakdowns:[ twoWay('verb type','Regular past (-ed)','Irregular past', function(q){ return isRegularPast(q.answer); }) ],
+    error:function(q){ return isRegularPast(q.answer) ? 'Omitted regular past -ed (bare verb)' : 'Overregularized an irregular verb (added -ed)'; }
+  },
+  rhyme: {
+    skill:'Rhyme judgment (phonological awareness)', format:'yes/no judgment',
+    breakdowns:[ twoWay('pair type','Rhyming pairs','Non-rhyming pairs', function(q){ return q.answer==='yes'; }) ],
+    error:function(q){ return q.answer==='yes' ? 'Missed a rhyme (said a rhyming pair does not rhyme)' : 'False rhyme (said a non-rhyming pair rhymes)'; }
+  },
+  family: {
+    skill:'Word families: rime identification and matching (phonological awareness)', format:'word-family identification/matching',
+    breakdowns:[
+      twoWay('item type','Identify the family','Match a same-family word', function(q){ return q.mode==='identify'; }),
+      {name:'word family', labels:FAMILY_LIST.map(function(f){ return f+' family'; }), fn:function(q){ return (q.mode==='identify' ? q.answer : rimeOf(q.word)) + ' family'; }}
+    ],
+    error:function(q){ return q.mode==='identify' ? 'Chose the wrong family (identify items)' : 'Chose a word from a different family (match items)'; }
+  }
+};
+
+function pct(c, n){ return n ? Math.round(c*100/n) : 0; }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function lowerFirst(s){ return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+function fmtTime(t){ return new Date(t).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); }
+function fmtDate(t){ return new Date(t).toLocaleDateString(undefined, {weekday:'short', year:'numeric', month:'short', day:'numeric'}); }
+function fmtMinutes(ms){ var m = Math.round(ms/60000); return m<1 ? 'under 1 min' : '~' + m + ' min'; }
+
+function choicesInfo(taskId, diff){
+  var k = TASKS[taskId].kind;
+  if(k==='fill4') return {text:'4-choice', chance:'25%'};
+  if(k==='family'){
+    var idn = diff==='easy' ? 3 : (diff==='hard' ? 5 : 4);
+    var mn = diff==='easy' ? 3 : 4;
+    if(idn===mn) return {text:idn + '-choice', chance:pct(1, idn) + '%'};
+    return {text:mn + '- to ' + idn + '-choice', chance:pct(1, idn) + '-' + pct(1, mn) + '%'};
+  }
+  return {text:'2-choice', chance:'50%'};
+}
+
+function collectAttempts(){
+  var list = pastAttempts.slice();
+  TASK_ORDER.forEach(function(id){
+    var items = answers[id].filter(function(a){ return a!==null; });
+    if(items.length){
+      var m = attemptMeta[id];
+      list.push({taskId:id, difficulty:m.difficulty, lessonBefore:m.lessonBefore, lessonRechecks:m.lessonRechecks, items:items.slice()});
+    }
+  });
+  list.forEach(function(a){ a.start = Math.min.apply(null, a.items.map(function(it){ return it.t; })); });
+  list.sort(function(x, y){ return x.start - y.start; });
+  var seen = {}, totals = {};
+  list.forEach(function(a){ totals[a.taskId] = (totals[a.taskId]||0) + 1; });
+  list.forEach(function(a){ seen[a.taskId] = (seen[a.taskId]||0) + 1; a.n = seen[a.taskId]; a.multi = totals[a.taskId]>1; });
+  return list;
+}
+
+function analyzeAttempt(a){
+  var task = TASKS[a.taskId], clin = CLINICAL[a.taskId];
+  var n = a.items.length, c = 0, start = Infinity, end = 0;
+  a.items.forEach(function(it){ if(it.correct) c++; start = Math.min(start, it.t); end = Math.max(end, it.t); });
+  var breakdowns = clin.breakdowns.map(function(b){
+    var g = {}, labels = b.labels.slice();
+    labels.forEach(function(l){ g[l] = {c:0, n:0}; });
+    a.items.forEach(function(it){
+      var l = b.fn(task.questions[it.qi]);
+      if(!g[l]){ g[l] = {c:0, n:0}; labels.push(l); }
+      g[l].n++; if(it.correct) g[l].c++;
+    });
+    return {name:b.name, groups:labels.filter(function(l){ return g[l].n>0; }).map(function(l){ return {label:l, c:g[l].c, n:g[l].n}; })};
+  });
+  // Accuracy by cue level (highest support given before the response)
+  var cg = {};
+  CUE_LEVELS.forEach(function(l){ cg[l.id] = {id:l.id, label:l.label, c:0, n:0}; });
+  a.items.forEach(function(it){ var k = itemCue(it); cg[k].n++; if(it.correct) cg[k].c++; });
+  var cues = CUE_LEVELS.map(function(l){ return cg[l.id]; }).filter(function(g){ return g.n>0; });
+  var errMap = {}, errors = [], wrong = [];
+  a.items.forEach(function(it){
+    if(it.correct) return;
+    var q = task.questions[it.qi];
+    var e = clin.error(q, it.value);
+    if(!errMap[e]){ errMap[e] = {label:e, count:0}; errors.push(errMap[e]); }
+    errMap[e].count++;
+    wrong.push({q:q, value:it.value, cue:itemCue(it)});
+  });
+  errors.sort(function(x, y){ return y.count - x.count; });
+  return {task:task, clin:clin, n:n, c:c, start:start, end:end, breakdowns:breakdowns, cues:cues, indep:cg.independent, errors:errors, wrong:wrong};
+}
+
+function itemLine(task, q, value){
+  if(task.kind==='yesno') return q.wordA + ' / ' + q.wordB + ': answered "' + value + '" (target "' + q.answer + '")';
+  if(task.kind==='family'){
+    var p = q.mode==='identify' ? 'Which family is "' + q.word + '" in?' : 'Same family as "' + q.word + '"?';
+    return p + ' \u2192 chose "' + value + '" (target "' + q.answer + '")';
+  }
+  return '"' + q.text + '" \u2192 chose "' + value + '" (target "' + q.answer + '")';
+}
+
+function settingText(a){
+  var s = cap(a.difficulty) + ' level' + (a.difficulty==='easy' ? ' (written hint shown on every item)' : '');
+  s += '; ' + (a.lessonBefore ? 'lesson reviewed before starting' : 'started without reviewing the lesson (replay)');
+  if(a.lessonRechecks) s += '; lesson re-opened ' + a.lessonRechecks + (a.lessonRechecks===1 ? ' time' : ' times') + ' during the task';
+  return s;
+}
+
+function cueSummary(r){
+  var cued = r.cues.filter(function(g){ return g.id!=='independent'; });
+  var list = cued.map(function(g){ return lowerFirst(g.label) + ' ' + g.c + '/' + g.n; }).join(', ');
+  if(!cued.length) return 'all items independent (no cues)';
+  if(!r.indep.n) return 'cues on every item (' + list + ')';
+  var cc = 0, cn = 0;
+  cued.forEach(function(g){ cc += g.c; cn += g.n; });
+  return pct(r.indep.c, r.indep.n) + '% independent (' + r.indep.c + '/' + r.indep.n + '); with cues ' + cc + '/' + cn + ' (' + list + ')';
+}
+
+function narrative(a, r){
+  var ci = choicesInfo(a.taskId, a.difficulty);
+  var s = r.clin.skill + ': ' + pct(r.c, r.n) + '% accuracy overall (' + r.c + '/' + r.n + ')';
+  if(r.n<15) s += ', ' + r.n + ' of 15 items attempted';
+  s += ', ' + ci.text + ' ' + r.clin.format + '; ' + cueSummary(r) + '.';
+  if(r.errors.length){
+    s += ' Errors (' + (r.n - r.c) + '): ' + r.errors.map(function(e){ return lowerFirst(e.label) + ': ' + e.count; }).join('; ') + '.';
+  } else {
+    s += ' No errors.';
+  }
+  var b = r.breakdowns[0];
+  if(b && b.groups.length>1){
+    s += ' By target: ' + b.groups.map(function(g){ return lowerFirst(g.label) + ' ' + pct(g.c, g.n) + '% (' + g.c + '/' + g.n + ')'; }).join('; ') + '.';
+  }
+  return s;
+}
+
+function detailedBlock(a, r, num, includeItems){
+  var ci = choicesInfo(a.taskId, a.difficulty);
+  var nErr = r.n - r.c;
+  var L = [];
+  L.push(num + '. ' + r.task.title + (a.multi ? ' (attempt ' + a.n + ')' : ''));
+  L.push('   Target: ' + r.clin.skill);
+  L.push('   Accuracy: ' + r.c + '/' + r.n + ' correct (' + pct(r.c, r.n) + '%)' + (r.n<15 ? ', incomplete (' + r.n + ' of 15 items answered)' : ''));
+  L.push('   Independent: ' + (r.indep.n ? r.indep.c + '/' + r.indep.n + ' (' + pct(r.indep.c, r.indep.n) + '%)' : 'none (every item had a cue)'));
+  if(r.cues.length>1 || r.cues[0].id!=='independent'){
+    L.push('   Accuracy by cue level:');
+    r.cues.forEach(function(g){ L.push('     - ' + g.label + ': ' + g.c + '/' + g.n + ' (' + pct(g.c, g.n) + '%)'); });
+  }
+  L.push('   Task: ' + ci.text + ' ' + r.clin.format + ' (chance = ' + ci.chance + ')');
+  L.push('   Setting: ' + settingText(a));
+  if(r.n>1) L.push('   Time on task: ' + fmtMinutes(r.end - r.start));
+  r.breakdowns.forEach(function(b){
+    if(b.groups.length<2) return;
+    L.push('   Accuracy by ' + b.name + ':');
+    b.groups.forEach(function(g){ L.push('     - ' + g.label + ': ' + g.c + '/' + g.n + ' (' + pct(g.c, g.n) + '%)'); });
+  });
+  if(nErr){
+    L.push('   Error analysis (' + nErr + (nErr===1 ? ' error' : ' errors') + '):');
+    r.errors.forEach(function(e){ L.push('     - ' + e.label + ': ' + e.count + ' (' + pct(e.count, nErr) + '% of errors)'); });
+  } else {
+    L.push('   Error analysis: no errors.');
+  }
+  if(includeItems && r.wrong.length){
+    L.push('   Incorrect items:');
+    r.wrong.forEach(function(w){ L.push('     - ' + itemLine(r.task, w.q, w.value) + (w.cue!=='independent' ? ' [' + lowerFirst(cueLabel(w.cue)) + ']' : '')); });
+  }
+  L.push('   Summary: ' + narrative(a, r));
+  return L.join('\n');
+}
+
+function buildNotes(format, includeItems){
+  var list = collectAttempts();
+  if(!list.length) return '';
+  var results = list.map(analyzeAttempt);
+  var tc = 0, tn = 0, ic = 0, inn = 0, start = Infinity, end = 0;
+  results.forEach(function(r){ tc += r.c; tn += r.n; ic += r.indep.c; inn += r.indep.n; start = Math.min(start, r.start); end = Math.max(end, r.end); });
+  var L = [];
+  L.push('WORD PLAY: SESSION DATA');
+  L.push('Date: ' + fmtDate(start) + ', ' + fmtTime(start) + (end - start >= 60000 ? ' to ' + fmtTime(end) : ''));
+  L.push('Tasks: ' + list.length + ' | Items: ' + tn + ' | Overall accuracy: ' + tc + '/' + tn + ' (' + pct(tc, tn) + '%)' +
+    ' | Independent: ' + (inn ? ic + '/' + inn + ' (' + pct(ic, inn) + '%)' : 'none'));
+  if(format==='detailed'){
+    L.push('Method: computer-based forced-choice tasks (selection/recognition, not spontaneous production). Items drawn at random from a larger bank, balanced across targets. One response per item, with immediate feedback and the correct answer shown after each item.');
+    L.push('Cue levels: each item is scored at the highest support given before the response. Written hint = app hint shown; minimal = indirect prompt (e.g., "look again", pause, gesture); moderate = direct cue to the clue (e.g., "Who is it about? One or more?"); maximal = model of the answer or narrowed choices. Clinician cues as logged in the app.');
+    L.push('');
+    results.forEach(function(r, i){ L.push(detailedBlock(list[i], r, i+1, includeItems)); L.push(''); });
+  } else {
+    L.push('Method: computer-based forced-choice (selection) tasks; one response per item with immediate feedback; cue level logged per item.');
+    L.push('');
+    results.forEach(function(r, i){ L.push('- ' + (list[i].multi ? '(Attempt ' + list[i].n + ') ' : '') + narrative(list[i], r)); });
+  }
+  return L.join('\n').trim();
+}
+
+function notesButtonHTML(){
+  return '<button class="notes-link open-notes">\u{1F4CB} Session notes for clinician</button>';
+}
+
+function renderNotes(){
+  var has = collectAttempts().length>0;
+  var body;
+  if(has){
+    body = '<div class="notes-controls">' +
+      ['detailed','brief'].map(function(f){
+        return '<button class="diff-btn' + (notesFormat===f ? ' active' : '') + '" data-notes-format="' + f + '" aria-pressed="' + (notesFormat===f) + '">' + cap(f) + '</button>';
+      }).join('') +
+      (notesFormat==='detailed' ? '<label class="notes-check"><input type="checkbox" id="notesItems"' + (notesIncludeItems ? ' checked' : '') + '> List each incorrect item</label>' : '') +
+      '</div>' +
+      '<textarea class="notes-text" id="notesText" aria-label="Session notes text" spellcheck="false"></textarea>' +
+      '<button class="btn-primary btn-wide" id="copyNotesBtn">Copy to clipboard</button>' +
+      '<div class="notes-status" id="notesStatus" role="status" aria-live="polite"></div>';
+  } else {
+    body = '<div class="lesson-note">No answers recorded yet. Notes appear here as soon as a task is started.</div>';
+  }
+  return headerHTML(true) +
+    '<div class="summary-title">Session notes</div>' +
+    '<div class="notes-intro">For the clinician: accuracy and error analysis for every task tried since this page was opened, including replays. You can edit the text before copying. Nothing is saved or sent anywhere, and closing or refreshing the page clears it.</div>' +
+    '<div class="cue-legend"><b>Clinician cue buttons</b> (under each question): tap before the child answers; you can correct it afterwards. ' +
+    '<b>Min</b> = indirect prompt ("look again", pause, gesture). <b>Mod</b> = direct cue to the clue ("Who is it about? One or more?"). ' +
+    '<b>Max</b> = model the answer or narrow the choices. The child’s own <b>Show a hint</b> button is logged as a written hint.' +
+    '<label class="notes-check" style="margin-top:8px;"><input type="checkbox" id="cueToggle"' + (showCueRow ? ' checked' : '') + '> Show cue buttons during games</label></div>' +
+    body +
+    '<button class="btn-secondary btn-wide" id="clearSessionBtn">Start new session (clear all data)</button>';
+}
+
+function fillNotes(){
+  var ta = document.getElementById('notesText');
+  if(!ta) return;
+  ta.value = notesDraft!==null ? notesDraft : buildNotes(notesFormat, notesIncludeItems);
+  ta.addEventListener('input', function(){ notesDraft = ta.value; });
+}
+
+function copyNotes(){
+  var ta = document.getElementById('notesText');
+  var status = document.getElementById('notesStatus');
+  if(!ta) return;
+  function done(ok){
+    if(status) status.textContent = ok ? 'Copied! Paste it into your notes.' : 'Could not copy automatically. The text is selected: press Ctrl+C (or ⌘C).';
+  }
+  function fallback(){
+    ta.focus(); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    done(ok);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(function(){ done(true); }, fallback);
+  } else {
+    fallback();
+  }
+}
+
+function openNotes(){ notesReturnScreen = screen; notesDraft = null; screen = 'notes'; render(); }
+
+function clearSession(){
+  pastAttempts = [];
+  TASK_ORDER.forEach(function(id){ resetTaskState(id, true); });
+  notesDraft = null;
+  screen = 'menu'; currentTaskId = null;
+  render();
+}
+
+function askConfirm(message, yesLabel, onYes){ modal = {message:message, yesLabel:yesLabel, onYes:onYes}; render(); }
+function modalHTML(){
+  return '<div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalMsg"><div class="modal-box">' +
+    '<div class="modal-msg" id="modalMsg">' + esc(modal.message) + '</div>' +
+    '<div class="btn-row"><button class="btn-secondary" id="modalNo">Cancel</button>' +
+    '<button class="btn-primary" id="modalYes">' + esc(modal.yesLabel) + '</button></div>' +
+    '</div></div>';
+}
+
+/* ---------- Screens ---------- */
+
+function headerHTML(showBack){
+  var backBtn = showBack ? '<button class="back-btn" id="backBtn" aria-label="Back">\u2190</button>' : '<span style="width:30px;"></span>';
+  return '<div class="top-bar">' + backBtn +
+    '<div class="brand">Word Play</div>' +
+    '<div class="jar"><span>\u2B50</span><span class="jar-count" id="jarCount">' + totalStarsEarned() + '</span></div>' +
+    '</div>';
+}
+
+function scoreTierBadge(score){
+  if(score===15) return {emoji:'\u{1F3C6}', title:'Perfect score!'};
+  if(score>=12) return {emoji:'\u{1F31F}', title:'Super job!'};
+  if(score>=7) return {emoji:'\u{1F44D}', title:'Nice work!'};
+  return {emoji:'\u{1F4AA}', title:'Great practice!'};
+}
+function scoreTierMessage(score){
+  if(score===15) return 'You got every single one! That takes real focus.';
+  if(score>=12) return 'You knew almost all of them. That is fantastic practice.';
+  if(score>=7) return 'You are getting stronger with every round. Keep it up!';
+  return 'Every question was good practice. Want to try this one again?';
+}
+
+function renderMenu(){
+  var diffRow = '<div class="diff-row">' +
+    ['easy','medium','hard'].map(function(d){
+      var label = d.charAt(0).toUpperCase()+d.slice(1);
+      return '<button class="diff-btn' + (difficulty===d ? ' active' : '') + '" data-diff="' + d + '" aria-pressed="' + (difficulty===d) + '">' + label + '</button>';
+    }).join('') + '</div>';
+
+  var cards = '';
+  TASK_ORDER.forEach(function(id){
+    var g = TASKS[id];
+    if(isLocked(id)){
+      cards += '<button class="game-card locked" data-locked="1" disabled aria-disabled="true">' +
+        '<span class="game-emoji">\u{1F512}</span>' +
+        '<span class="game-text"><span class="game-name">' + g.title + '</span>' +
+        '<span class="game-meta">Unlocks at Medium or Hard</span></span>' +
+        '<span class="game-badge">Locked</span></button>';
+      return;
+    }
+    var count = taskAnsweredCount(id);
+    var complete = count===15;
+    var badge, meta;
+    if(count===0){ badge='New'; meta='15 questions \u2022 tap to start'; }
+    else if(!complete){ badge=count+'/15'; meta='In progress \u2022 tap to continue'; }
+    else { badge=taskCorrectCount(id)+'/15 \u2B50'; meta='Completed \u2022 tap to review or replay'; }
+    cards += '<button class="game-card card-' + id + '" data-task="' + id + '">' +
+      '<span class="game-emoji">' + g.emoji + '</span>' +
+      '<span class="game-text"><span class="game-name">' + g.title + '</span>' +
+      '<span class="game-meta">' + meta + '</span></span>' +
+      '<span class="game-badge">' + badge + '</span></button>';
+  });
+  var resultsBtn = allTasksComplete() ? '<button class="results-btn" id="resultsBtn">See my final results \u2728</button>' : '';
+  return headerHTML(false) +
+    diffRow +
+    '<div class="menu-title">Word Play!</div>' +
+    '<div class="menu-sub">Pick a task and start earning stars</div>' +
+    cards + resultsBtn + notesButtonHTML();
+}
+
+function renderLesson(){
+  var task = TASKS[currentTaskId];
+  var count = taskAnsweredCount(currentTaskId);
+  var complete = count===15;
+  var ctaLabel = complete ? 'Review my answers' : (count>0 ? 'Continue quiz' : 'Start quiz');
+  var paras = '';
+  task.lesson.paragraphs.forEach(function(p){ paras += '<p class="lesson-para">' + p + '</p>'; });
+  return '<div style="--game-color:' + task.color + '; display:flex; flex-direction:column; flex:1;">' +
+    headerHTML(true) +
+    '<div class="lesson-body">' +
+    '<div class="lesson-heading">' + task.lesson.heading + '</div>' +
+    paras +
+    '<div class="lesson-note">' + task.lesson.note + '</div>' +
+    '</div>' +
+    '<button class="lesson-cta" id="lessonCta">' + ctaLabel + '</button>' +
+    '</div>';
+}
+
+function renderQuiz(){
+  var task = TASKS[currentTaskId];
+  var idx = currentIndex;
+  var q = currentQuestion(currentTaskId, idx);
+  var ansArr = answers[currentTaskId];
+  var ans = ansArr[idx];
+
+  var dots = '';
+  for(var i=0;i<15;i++){
+    var cls = 'dot' + (ansArr[i]!==null ? ' filled' : '') + (i===idx ? ' current' : '');
+    dots += '<button class="' + cls + '" data-idx="' + i + '" aria-label="Question ' + (i+1) + '"' + (i===idx ? ' aria-current="step"' : '') + '></button>';
+  }
+
+  var body = '';
+  var options;
+  var hintShown = difficulty==='easy' || hintUsed[currentTaskId][idx] || (ans && ans.hint);
+  var hintBlock = hintShown
+    ? '<div class="instruction-line"><span class="cue-hint">Hint:</span> ' + esc(easyHintForTask(currentTaskId)) + '</div>'
+    : (ans ? '' : '<button class="hint-btn" id="hintBtn">\u{1F4A1} Show a hint</button>');
+
+  if(task.kind==='fill2' || task.kind==='fill4'){
+    var parts = q.text.split('___');
+    var sentenceHtml;
+    sentenceHtml = esc(parts[0]) + '<span class="blank">&nbsp;</span>' + esc(parts[1]||'');
+    options = getOptionsForQuestion(currentTaskId, idx, task, q);
+    var choiceWrap = task.kind==='fill4' ? 'choice-grid' : 'choice-row';
+    var choiceClass = task.kind==='fill4' ? 'choice-cell' : 'choice-btn';
+    body = hintBlock + '<div class="sentence">' + sentenceHtml + '</div>' +
+      '<div class="' + choiceWrap + '">' +
+      options.map(function(opt){ return choiceHTML(opt, ans, q.answer, choiceClass); }).join('') +
+      '</div>';
+  } else if(task.kind==='yesno'){
+    body = '<div class="instruction-line">Do these words rhyme?</div>' +
+      hintBlock +
+      '<div class="word-pair">' +
+      '<span class="word-chip">' + esc(q.wordA) + '</span>' +
+      '<span class="pair-link">~</span>' +
+      '<span class="word-chip">' + esc(q.wordB) + '</span>' +
+      '</div>' +
+      '<div class="choice-row">' +
+      choiceHTML('yes', ans, q.answer, 'choice-btn') +
+      choiceHTML('no', ans, q.answer, 'choice-btn') +
+      '</div>';
+  } else if(task.kind==='family'){
+    options = getOptionsForQuestion(currentTaskId, idx, task, q);
+    var prompt = q.mode==='identify'
+      ? 'Which family does <span class="highlight-word">' + esc(q.word) + '</span> belong to?'
+      : 'Which word is in the same family as <span class="highlight-word">' + esc(q.word) + '</span>?';
+    body = hintBlock +
+      '<div class="sentence">' + prompt + '</div>' +
+      '<div class="choice-grid">' +
+      options.map(function(opt){ return choiceHTML(opt, ans, q.answer, 'choice-cell'); }).join('') +
+      '</div>';
+  }
+
+  var feedback = '';
+  if(ans){
+    feedback = ans.correct
+      ? '<div class="inline-feedback correct" role="status" aria-live="polite">\u2B50 Correct! +1 star</div>'
+      : '<div class="inline-feedback try" role="status" aria-live="polite">Good try! The answer is “' + esc(q.answer) + '”.</div>';
+    if(milestones[currentTaskId][5]===idx){
+      feedback += '<div class="milestone-banner">\u{1F389} 5 done, 10 to go \u2014 you are doing great!</div>';
+    }
+    if(milestones[currentTaskId][10]===idx){
+      feedback += '<div class="milestone-banner">\u{1F389} 10 done, just 5 more \u2014 almost there!</div>';
+    }
+  }
+
+  var finishWarningHtml = finishWarning ? '<div class="finish-warning">Answer all 15 to see your results (' + taskAnsweredCount(currentTaskId) + '/15 so far)</div>' : '';
+  var nextLabel = idx<14 ? 'Next \u2192' : 'Finish';
+
+  return '<div style="--game-color:' + task.color + '; display:flex; flex-direction:column; flex:1;">' +
+    headerHTML(true) +
+    '<div class="progress-dots">' + dots + '</div>' +
+    '<button class="lesson-link" id="lessonLink">View lesson</button>' +
+    '<div class="q-card">' + body + feedback + '</div>' +
+    (showCueRow ? cueRowHTML(currentTaskId, idx) : '') +
+    finishWarningHtml +
+    '<div class="bottom-nav">' +
+    '<button class="nav-btn" id="prevBtn"' + (idx===0 ? ' disabled' : '') + '>\u2190 Previous</button>' +
+    '<button class="nav-btn primary-nav" id="nextBtn">' + nextLabel + '</button>' +
+    '</div>' +
+    '</div>';
+}
+
+function cueRowHTML(id, idx){
+  var cur = clinCue[id][idx] || 'none';
+  return '<div class="cue-row" role="group" aria-label="Clinician cue for this item">' +
+    '<span class="cue-label">Clinician cue</span>' +
+    CLIN_CUES.map(function(c){
+      return '<button class="cue-btn' + (cur===c.id ? ' active' : '') + '" data-cue="' + c.id + '" title="' + esc(c.title) + '" aria-pressed="' + (cur===c.id) + '">' + c.short + '</button>';
+    }).join('') +
+    '</div>';
+}
+
+function setCue(level){
+  var id = currentTaskId, idx = currentIndex;
+  clinCue[id][idx] = level;
+  if(answers[id][idx]) answers[id][idx].clinCue = level;
+  render();
+}
+
+function choiceHTML(value, ans, correctAnswer, baseClass){
+  var cls = baseClass;
+  if(ans){
+    cls += ' disabled-choice';
+    if(value===ans.value && ans.correct) cls += ' chosen-correct';
+    else if(value===ans.value && !ans.correct) cls += ' chosen-wrong';
+    else if(value===correctAnswer) cls += ' reveal-correct';
+  }
+  var label = (value==='yes') ? 'Yes' : (value==='no') ? 'No' : value;
+  return '<button class="' + cls + '" data-value="' + esc(value) + '"' + (ans ? ' disabled' : '') + '>' + esc(label) + '</button>';
+}
+
+function renderComplete(){
+  var task = TASKS[currentTaskId];
+  var score = taskCorrectCount(currentTaskId);
+  var tier = scoreTierBadge(score);
+  var finalBtn = allTasksComplete() ? '<button class="results-btn btn-wide" id="resultsBtn">See my final results \u2728</button>' : '';
+  return '<div style="--game-color:' + task.color + '; display:flex; flex-direction:column; flex:1;">' +
+    headerHTML(false) +
+    '<div class="complete-wrap">' +
+    '<div class="complete-badge">' + tier.emoji + '</div>' +
+    '<div class="complete-score">' + score + ' / 15</div>' +
+    '<div class="complete-msg">' + scoreTierMessage(score) + '</div>' +
+    '<div class="complete-note">Good job! ' + COMPLETION_NOTES[currentTaskId] + '</div>' +
+    '<div class="btn-row">' +
+    '<button class="btn-secondary" id="menuBtn">Back to games</button>' +
+    '<button class="btn-primary" id="retryBtn">Play again</button>' +
+    '</div>' +
+    finalBtn + notesButtonHTML() +
+    '</div></div>';
+}
+
+function renderSummary(){
+  var rows = '';
+  var total = 0;
+  var ids = availableTaskIds();
+  ids.forEach(function(id){
+    var g = TASKS[id];
+    var score = taskCorrectCount(id);
+    total += score;
+    rows += '<div class="summary-row"><span class="summary-emoji">' + g.emoji + '</span>' +
+      '<span class="summary-name">' + g.title + '</span>' +
+      '<span class="summary-score">' + score + '/15 \u2B50</span></div>';
+  });
+  var questionTotal = ids.length * 15;
+  var NUM_WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen'];
+  var skillCountWord = NUM_WORDS[ids.length] || String(ids.length);
+  return headerHTML(false) +
+    '<div class="summary-title">Great work today!</div>' +
+    rows +
+    '<div class="total-banner">' +
+    '<div class="total-label">Total score</div>' +
+    '<div class="total-num">' + total + ' / ' + questionTotal + '</div>' +
+    '</div>' +
+    '<div class="summary-msg">Good job! Today you practised ' + skillCountWord + ' word and grammar skills across ' + questionTotal + ' questions. No matter how many stars you earned, you worked through every question. Keep shining! \u2B50</div>' +
+    '<button class="btn-primary btn-wide" id="playAgainAllBtn">Play again</button>' +
+    notesButtonHTML();
+}
+
+function render(){
+  var html = '';
+  if(screen==='menu') html = renderMenu();
+  else if(screen==='lesson') html = renderLesson();
+  else if(screen==='quiz') html = renderQuiz();
+  else if(screen==='complete') html = renderComplete();
+  else if(screen==='summary') html = renderSummary();
+  else if(screen==='notes') html = renderNotes();
+  if(modal) html += modalHTML();
+  root.innerHTML = html;
+  attachHandlers();
+  if(screen==='notes') fillNotes();
+  if(modal){ var no = document.getElementById('modalNo'); if(no) no.focus(); }
+}
+
+function spawnStarParticles(){
+  var card = document.querySelector('.q-card');
+  if(!card) return;
+  for(var i=0;i<6;i++){
+    var s = document.createElement('span');
+    s.className='star-particle';
+    s.textContent='\u2B50';
+    var angle = Math.random()*Math.PI*2;
+    var dist = 55 + Math.random()*40;
+    s.style.setProperty('--dx', Math.cos(angle)*dist + 'px');
+    s.style.setProperty('--dy', Math.sin(angle)*dist + 'px');
+    card.appendChild(s);
+    (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 850); })(s);
+  }
+  var jarCount = document.getElementById('jarCount');
+  if(jarCount){
+    jarCount.textContent = totalStarsEarned();
+    jarCount.classList.add('pop');
+    setTimeout(function(){ jarCount.classList.remove('pop'); }, 250);
+  }
+}
+
+function handleAnswer(value){
+  var id = currentTaskId;
+  var idx = currentIndex;
+  var q = currentQuestion(id, idx);
+  if(answers[id][idx]) return;
+  var correct = (value === q.answer);
+  answers[id][idx] = {value:value, correct:correct, qi:questionOrder[id][idx], t:Date.now(),
+    hint:(difficulty==='easy' || hintUsed[id][idx]), clinCue:clinCue[id][idx] || 'none'};
+  if(correct){ playCorrectSound(); } else { playTrySound(); }
+  var count = taskAnsweredCount(id);
+  if(count===5 && milestones[id][5]===null) milestones[id][5]=idx;
+  if(count===10 && milestones[id][10]===null) milestones[id][10]=idx;
+  render();
+  if(correct) spawnStarParticles();
+}
+
+function jumpTo(i){ finishWarning=false; currentIndex=i; render(); }
+function prevQuestion(){ if(currentIndex>0){ finishWarning=false; currentIndex--; render(); } }
+function nextQuestion(){
+  if(currentIndex<14){ finishWarning=false; currentIndex++; render(); }
+  else { finishTask(); }
+}
+function finishTask(){
+  if(taskComplete(currentTaskId)){ screen='complete'; render(); }
+  else {
+    finishWarning = true;
+    render();
+    clearTimeout(finishTimer);
+    finishTimer = setTimeout(function(){ finishWarning=false; if(screen==='quiz' && !modal) render(); }, 2400);
+  }
+}
+
+function openTask(id){
+  if(isLocked(id)) return;
+  if(taskAnsweredCount(id)===0) attemptMeta[id].lessonBefore = true;
+  currentTaskId=id; lessonReturnScreen='menu'; screen='lesson'; render();
+}
+function startQuizFromLesson(){
+  var id = currentTaskId;
+  currentIndex = taskComplete(id) ? 0 : firstUnansweredIndex(id);
+  screen='quiz'; render();
+}
+function viewLesson(){
+  var m = attemptMeta[currentTaskId];
+  if(taskAnsweredCount(currentTaskId)>0) m.lessonRechecks++; else m.lessonBefore = true;
+  lessonReturnScreen='quiz'; screen='lesson'; render();
+}
+
+function goBack(){
+  if(screen==='notes'){
+    screen = notesReturnScreen;
+    if(screen==='menu' || screen==='summary') currentTaskId=null;
+  }
+  else if(screen==='quiz'){ screen='menu'; currentTaskId=null; }
+  else if(screen==='lesson'){
+    if(lessonReturnScreen==='quiz'){ screen='quiz'; }
+    else { screen='menu'; currentTaskId=null; }
+  }
+  render();
+}
+
+function retryTask(){
+  resetTaskState(currentTaskId);
+  currentIndex = 0;
+  screen='quiz';
+  render();
+}
+
+function resetAll(){
+  TASK_ORDER.forEach(function(id){ resetTaskState(id); });
+  screen='menu'; currentTaskId=null;
+  render();
+}
+
+function setDifficulty(d){
+  if(d===difficulty) return;
+  var hasProgress = TASK_ORDER.some(function(id){ return taskAnsweredCount(id)>0; });
+  if(!hasProgress){ difficulty = d; resetAll(); return; }
+  // In-page confirmation (browser confirm() dialogs are blocked in some embedded viewers).
+  askConfirm('Changing difficulty restarts all the games. Answers so far are kept in the clinician session notes. Continue?', 'Change to ' + cap(d), function(){
+    difficulty = d;
+    resetAll();
+  });
+}
+
+function attachHandlers(){
+  var backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+
+  document.querySelectorAll('[data-task]').forEach(function(el){
+    el.addEventListener('click', function(){ openTask(el.getAttribute('data-task')); });
+  });
+
+  document.querySelectorAll('[data-diff]').forEach(function(el){
+    el.addEventListener('click', function(){ setDifficulty(el.getAttribute('data-diff')); });
+  });
+
+  var resultsBtn = document.getElementById('resultsBtn');
+  if(resultsBtn) resultsBtn.addEventListener('click', function(){ screen='summary'; render(); });
+
+  var lessonCta = document.getElementById('lessonCta');
+  if(lessonCta) lessonCta.addEventListener('click', startQuizFromLesson);
+
+  var lessonLink = document.getElementById('lessonLink');
+  if(lessonLink) lessonLink.addEventListener('click', viewLesson);
+
+  document.querySelectorAll('.dot').forEach(function(el){
+    el.addEventListener('click', function(){ jumpTo(parseInt(el.getAttribute('data-idx'),10)); });
+  });
+
+  document.querySelectorAll('.choice-btn:not(.disabled-choice), .choice-cell:not(.disabled-choice)').forEach(function(el){
+    el.addEventListener('click', function(){ handleAnswer(el.getAttribute('data-value')); });
+  });
+
+  var prevBtn = document.getElementById('prevBtn');
+  if(prevBtn) prevBtn.addEventListener('click', prevQuestion);
+  var nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', nextQuestion);
+
+  var menuBtn = document.getElementById('menuBtn');
+  if(menuBtn) menuBtn.addEventListener('click', function(){ screen='menu'; currentTaskId=null; render(); });
+  var retryBtn = document.getElementById('retryBtn');
+  if(retryBtn) retryBtn.addEventListener('click', retryTask);
+  var playAgainAllBtn = document.getElementById('playAgainAllBtn');
+  if(playAgainAllBtn) playAgainAllBtn.addEventListener('click', resetAll);
+
+  var hintBtn = document.getElementById('hintBtn');
+  if(hintBtn) hintBtn.addEventListener('click', function(){ hintUsed[currentTaskId][currentIndex] = true; render(); });
+  document.querySelectorAll('[data-cue]').forEach(function(el){
+    el.addEventListener('click', function(){ setCue(el.getAttribute('data-cue')); });
+  });
+  var cueToggle = document.getElementById('cueToggle');
+  if(cueToggle) cueToggle.addEventListener('change', function(){ showCueRow = cueToggle.checked; });
+
+  document.querySelectorAll('.open-notes').forEach(function(el){ el.addEventListener('click', openNotes); });
+  document.querySelectorAll('[data-notes-format]').forEach(function(el){
+    el.addEventListener('click', function(){ notesFormat = el.getAttribute('data-notes-format'); notesDraft = null; render(); });
+  });
+  var notesItems = document.getElementById('notesItems');
+  if(notesItems) notesItems.addEventListener('change', function(){ notesIncludeItems = notesItems.checked; notesDraft = null; render(); });
+  var copyNotesBtn = document.getElementById('copyNotesBtn');
+  if(copyNotesBtn) copyNotesBtn.addEventListener('click', copyNotes);
+  var clearSessionBtn = document.getElementById('clearSessionBtn');
+  if(clearSessionBtn) clearSessionBtn.addEventListener('click', function(){
+    askConfirm('Clear all answers and session notes? Do this before starting with a new client.', 'Clear all', clearSession);
+  });
+
+  var modalNo = document.getElementById('modalNo');
+  if(modalNo) modalNo.addEventListener('click', function(){ modal = null; render(); });
+  var modalYes = document.getElementById('modalYes');
+  if(modalYes) modalYes.addEventListener('click', function(){ var fn = modal.onYes; modal = null; fn(); });
+}
+
+render();
+</script>
+</body>
+</html>
